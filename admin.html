@@ -28,7 +28,7 @@
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
     label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px; font-weight: 600; }
     input, select, textarea { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; margin-bottom: 12px; font-size: 14px; }
-    input:focus, select:focus { outline: none; border-color: #38bdf8; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #38bdf8; }
 
     /* Buttons */
     button { background: #16a34a; color: white; border: none; padding: 11px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; transition: opacity 0.15s; }
@@ -79,8 +79,8 @@
   <div id="dashboard-screen" class="container hidden">
     <div class="top-bar">
       <div>
-        <h1 style="margin:0;">Exam Proctoring & AI Studio</h1>
-        <span style="font-size:13px; color:#94a3b8;">Connected to Firebase Realtime Database (quizz-42968)</span>
+        <h1 style="margin:0;">Exam Proctoring & Studio</h1>
+        <span style="font-size:13px; color:#94a3b8;">Clean Plain-Word & Unicode Question Generator (Zero LaTeX)</span>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button id="export-btn">Export CSV</button>
@@ -91,7 +91,7 @@
 
     <div class="tabs">
       <button class="tab-btn active" data-tab="live-tab">Live Student Marks & Proctoring</button>
-      <button class="tab-btn" data-tab="builder-tab">AI Exam Studio & Release</button>
+      <button class="tab-btn" data-tab="builder-tab">Create & Release Exam</button>
     </div>
 
     <!-- TAB 1: LIVE STUDENT MONITOR -->
@@ -134,7 +134,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: AI & MANUAL EXAM BUILDER -->
+    <!-- TAB 2: EXAM BUILDER -->
     <div id="builder-tab" class="panel hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
         <h2 style="margin:0;">Configure & Release Subject Exam</h2>
@@ -168,48 +168,72 @@
       <div class="toggle-row">
         <input type="checkbox" id="ai-explain-toggle" checked />
         <label for="ai-explain-toggle" style="margin:0; cursor:pointer;">
-          Enable AI Explanations for Students (Automatically shows correct option & step-by-step AI explanation for wrong answers after submission)
+          Show Answer Explanations to Students (Displays correct option & plain-word explanation for wrong answers after submission)
         </label>
       </div>
 
-      <!-- GEMINI AI QUESTION GENERATOR -->
-      <div style="background:#0f172a; padding:18px; border-radius:10px; border:1px solid #6d28d9; margin-bottom:20px;">
-        <h3 style="color:#c084fc; margin-bottom:10px;">AI Auto Question Generator (Google Gemini)</h3>
-        <div class="grid-2">
-          <div>
-            <label>Gemini API Key (Saved securely on this device)</label>
-            <input type="password" id="gemini-key" placeholder="Paste your Google AI Studio API Key" />
-          </div>
-          <div>
-            <label>Chapter / Topic Name</label>
-            <input type="text" id="ai-topic" placeholder="e.g., Matrices, Kinematics, Chemical Bonding" />
-          </div>
-          <div>
-            <label>Difficulty Level</label>
-            <select id="ai-difficulty">
-              <option value="Intermediate Board Level">Intermediate Board Level</option>
-              <option value="EAPCET / JEE Main Level">EAPCET / JEE Main Level</option>
-              <option value="Basic / Foundation Level">Basic / Foundation Level</option>
-            </select>
-          </div>
-          <div>
-            <label>Number of Questions</label>
-            <input type="number" id="ai-count" value="5" min="1" max="25" />
-          </div>
-        </div>
+      <!-- 1-CLICK BUILT-IN GENERATOR (NO API KEY REQUIRED) -->
+      <div style="background:#0f172a; padding:18px; border-radius:10px; border:1px solid #16a34a; margin-bottom:18px;">
+        <h3 style="color:#4ade80; margin-bottom:6px;">1-Click Plain-Word Question Generator (No API Key Needed)</h3>
+        <p style="font-size:13px; color:#94a3b8; margin-top:0; margin-bottom:12px;">
+          Instantly generates clean plain-word & Unicode questions (including Trigonometry, Algebra, Calculus, Physics & Chemistry) with zero messy symbols.
+        </p>
         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-          <button id="ai-gen-btn" class="purple">Generate Questions with AI</button>
-          <button id="ai-fill-exp-btn" class="amber">Fill Missing AI Explanations</button>
-          <span id="ai-gen-status" style="font-size:13px; color:#c084fc; font-weight:600;"></span>
+          <select id="builtin-chapter" style="width:220px; margin:0;">
+            <option value="ALL">All Chapters (Mixed)</option>
+            <option value="Trigonometry">Trigonometry Special</option>
+            <option value="Core">Core Subject Chapters</option>
+          </select>
+          <select id="builtin-count" style="width:150px; margin:0;">
+            <option value="5">5 Questions</option>
+            <option value="10">10 Questions</option>
+            <option value="15">15 Questions</option>
+          </select>
+          <button id="builtin-gen-btn">Generate Clean Questions (No API)</button>
+          <span id="builtin-status" style="font-size:13px; color:#4ade80; font-weight:600;"></span>
         </div>
       </div>
 
+      <!-- OPTIONAL GEMINI AI GENERATOR (STRICT PLAIN-WORD SANITIZED) -->
+      <details style="margin-bottom:18px; background:#0f172a; padding:16px; border-radius:10px; border:1px solid #6d28d9;">
+        <summary style="cursor:pointer; font-weight:bold; color:#c084fc; font-size:15px;">Optional: AI Generator with Gemini API Key (Auto-Cleaned Plain Words)</summary>
+        <div style="margin-top:14px;">
+          <div class="grid-2">
+            <div>
+              <label>Gemini API Key (Saved on this device)</label>
+              <input type="password" id="gemini-key" placeholder="Paste Google AI Studio API Key" />
+            </div>
+            <div>
+              <label>Chapter / Topic Name</label>
+              <input type="text" id="ai-topic" placeholder="e.g., Trigonometry Identities, Redox Reactions" />
+            </div>
+            <div>
+              <label>Difficulty Level</label>
+              <select id="ai-difficulty">
+                <option value="Intermediate Board Level">Intermediate Board Level</option>
+                <option value="EAPCET / JEE Main Level">EAPCET / JEE Main Level</option>
+                <option value="Basic / Foundation Level">Basic / Foundation Level</option>
+              </select>
+            </div>
+            <div>
+              <label>Number of Questions</label>
+              <input type="number" id="ai-count" value="5" min="1" max="25" />
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button id="ai-gen-btn" class="purple">Generate Plain-Word AI Questions</button>
+            <button id="clean-all-btn" class="amber">Clean Any Math Symbols in Drafts</button>
+            <span id="ai-gen-status" style="font-size:13px; color:#c084fc; font-weight:600;"></span>
+          </div>
+        </div>
+      </details>
+
       <!-- MANUAL QUESTION ADDER -->
-      <details style="margin-bottom:20px; background:#0f172a; padding:14px; border-radius:8px; border:1px solid #334155;">
-        <summary style="cursor:pointer; font-weight:bold; color:#38bdf8;">+ Add a Question Manually</summary>
+      <details style="margin-bottom:18px; background:#0f172a; padding:16px; border-radius:8px; border:1px solid #334155;">
+        <summary style="cursor:pointer; font-weight:bold; color:#38bdf8; font-size:15px;">+ Add Custom Question Manually</summary>
         <div style="margin-top:14px;">
           <label>Question Text</label>
-          <input type="text" id="m-q" placeholder="Type your question here..." />
+          <input type="text" id="m-q" placeholder="Type your question in plain words..." />
           <div class="grid-2">
             <input type="text" id="m-opt0" placeholder="Option A" />
             <input type="text" id="m-opt1" placeholder="Option B" />
@@ -227,11 +251,24 @@
               </select>
             </div>
             <div>
-              <label>Explanation (Leave blank to auto-fill with AI later)</label>
-              <input type="text" id="m-exp" placeholder="Why is this option correct?" />
+              <label>Plain-Word Explanation</label>
+              <input type="text" id="m-exp" placeholder="Explain why this option is correct in simple words" />
             </div>
           </div>
           <button id="add-manual-btn" class="blue">Add Question to List</button>
+        </div>
+      </details>
+
+      <!-- BULK PASTE IMPORTER -->
+      <details style="margin-bottom:18px; background:#0f172a; padding:16px; border-radius:8px; border:1px solid #334155;">
+        <summary style="cursor:pointer; font-weight:bold; color:#fbbf24; font-size:15px;">+ Quick Bulk Paste (Paste Multiple Questions at Once)</summary>
+        <div style="margin-top:12px;">
+          <p style="font-size:12.5px; color:#94a3b8; margin-top:0;">
+            Format each question on 1 line separated by <code>|</code>:<br>
+            <code>Question | Option A | Option B | Option C | Option D | CorrectLetter(A/B/C/D) | Explanation</code>
+          </p>
+          <textarea id="bulk-input" rows="4" placeholder="What is the value of sin 30° + cos 60°? | 0 | 1/2 | 1 | √3 | C | sin 30° = 1/2 and cos 60° = 1/2, so their sum is 1."></textarea>
+          <button id="bulk-import-btn" class="amber">Import & Clean Pasted Questions</button>
         </div>
       </details>
 
@@ -259,7 +296,46 @@
 
     const ADMIN_PASSWORD = "admin123";
 
-    // Mobile-friendly Login Handler
+    // Strict Plain-Word & Unicode Sanitizer (Strips all $...$ and \LaTeX commands)
+    function sanitizePlainText(str) {
+      if (!str || typeof str !== "string") return "";
+      let s = str;
+      s = s.replace(/\$\$/g, "").replace(/\$/g, "");
+      s = s.replace(/\\text\{([^}]*)\}/g, "$1");
+      s = s.replace(/\\mathrm\{([^}]*)\}/g, "$1");
+      s = s.replace(/\\textbf\{([^}]*)\}/g, "$1");
+      s = s.replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, "($1/$2)");
+      s = s.replace(/\\sqrt\{([^}]*)\}/g, "√($1)");
+      s = s.replace(/\\sqrt/g, "√");
+      s = s.replace(/\\theta/g, "θ").replace(/\\alpha/g, "α").replace(/\\beta/g, "β").replace(/\\gamma/g, "γ");
+      s = s.replace(/\\pi/g, "π").replace(/\\Delta/g, "Δ").replace(/\\omega/g, "ω").replace(/\\lambda/g, "λ");
+      s = s.replace(/\\rightarrow|\\to/g, "→").replace(/\\times/g, "×").replace(/\\div/g, "÷");
+      s = s.replace(/\\pm/g, "±").replace(/\\leq/g, "≤").replace(/\\geq/g, "≥").replace(/\\neq/g, "≠");
+      s = s.replace(/\\infty/g, "∞").replace(/\\circ/g, "°");
+      s = s.replace(/\\sin/g, "sin").replace(/\\cos/g, "cos").replace(/\\tan/g, "tan");
+      s = s.replace(/\\cot/g, "cot").replace(/\\sec/g, "sec").replace(/\\csc/g, "csc");
+      s = s.replace(/\\log/g, "log").replace(/\\ln/g, "ln").replace(/\\int/g, "∫").replace(/\\lim/g, "lim");
+      s = s.replace(/\^\{2\}/g, "²").replace(/\^2\b/g, "²");
+      s = s.replace(/\^\{3\}/g, "³").replace(/\^3\b/g, "³");
+      s = s.replace(/\^\{-1\}/g, "⁻¹").replace(/\^-1\b/g, "⁻¹");
+      const subMap = { "0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉" };
+      s = s.replace(/_\{([0-9]+)\}/g, (_, d) => d.split("").map(c => subMap[c] || c).join(""));
+      s = s.replace(/_([0-9])/g, (_, d) => subMap[d] || d);
+      s = s.replace(/\\[a-zA-Z]+/g, " ");
+      s = s.replace(/[{}]/g, "");
+      return s.replace(/\s+/g, " ").trim();
+    }
+
+    function sanitizeQuestionObj(item) {
+      return {
+        q: sanitizePlainText(item.q),
+        options: (item.options || []).map(o => sanitizePlainText(o)),
+        answer: Number(item.answer) || 0,
+        explanation: sanitizePlainText(item.explanation || "")
+      };
+    }
+
+    // Login Handler
     const loginScreen = document.getElementById("login-screen");
     const dashboardScreen = document.getElementById("dashboard-screen");
     const passInput = document.getElementById("admin-pass-input");
@@ -308,39 +384,287 @@
       });
     });
 
-    // Store Gemini API key in localStorage
-    const geminiInput = document.getElementById("gemini-key");
-    geminiInput.value = localStorage.getItem("gemini_api_key") || "";
-    geminiInput.addEventListener("input", () => {
-      localStorage.setItem("gemini_api_key", geminiInput.value.trim());
-    });
+    // Built-in Clean Plain-Word Question Bank (Including Comprehensive Trigonometry)
+    function generateCleanBuiltInQuestions(subject, chapterMode, count) {
+      const r = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
-    // Gemini API Helper with automatic model fallback
-    async function callGeminiAPI(apiKey, promptText) {
-      const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
-      let lastErr = null;
-
-      for (const model of models) {
-        try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: promptText }] }]
-            })
-          });
-          const data = await res.json();
-          if (!res.ok) {
-            lastErr = data.error?.message || `HTTP ${res.status}`;
-            continue;
-          }
-          const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (text) return text;
-        } catch (err) {
-          lastErr = err.message;
+      const trigPool = [
+        {
+          q: "What is the exact value of sin 30° + cos 60°?",
+          options: ["0", "1/2", "1", "√3"],
+          answer: 2,
+          explanation: "Both sin 30° and cos 60° equal 1/2. Adding them together gives 1/2 + 1/2 = 1."
+        },
+        {
+          q: "If sin θ = 3/5 and θ is an acute angle, what is the value of cos θ?",
+          options: ["4/5", "3/4", "5/4", "5/3"],
+          answer: 0,
+          explanation: "Using the identity sin² θ + cos² θ = 1, cos² θ = 1 - 9/25 = 16/25, so cos θ = 4/5."
+        },
+        {
+          q: "What is the value of sec² θ - tan² θ for any acute angle θ?",
+          options: ["0", "1", "-1", "2"],
+          answer: 1,
+          explanation: "From the fundamental trigonometric identity 1 + tan² θ = sec² θ, subtracting tan² θ gives 1."
+        },
+        {
+          q: "Evaluate tan 45° × cot 45° + sin 90°:",
+          options: ["1", "2", "0", "3"],
+          answer: 1,
+          explanation: "tan 45° = 1, cot 45° = 1, and sin 90° = 1. So (1 × 1) + 1 = 2."
+        },
+        {
+          q: "What is the principal value of sin⁻¹(1/2) in radians?",
+          options: ["π/6", "π/4", "π/3", "π/2"],
+          answer: 0,
+          explanation: "sin(30°) = 1/2, and 30 degrees converted to radians is π/6."
+        },
+        {
+          q: "If tan θ = 1 and θ is acute, what is the value of sin θ + cos θ?",
+          options: ["1", "√2", "2", "1/√2"],
+          answer: 1,
+          explanation: "tan θ = 1 means θ = 45°. Then sin 45° + cos 45° = 1/√2 + 1/√2 = 2/√2 = √2."
+        },
+        {
+          q: "What is the period of the function f(x) = sin(2x)?",
+          options: ["2π", "π", "π/2", "4π"],
+          answer: 1,
+          explanation: "The period of sin(kx) is 2π divided by k. For k = 2, the period is 2π / 2 = π."
+        },
+        {
+          q: "What is the maximum value of 3 sin θ + 4 cos θ?",
+          options: ["3", "4", "5", "7"],
+          answer: 2,
+          explanation: "The maximum value of a sin θ + b cos θ is √(a² + b²). Here √(3² + 4²) = √25 = 5."
+        },
+        {
+          q: "Simplify the expression: (1 - cos² θ) × cosec² θ",
+          options: ["0", "1", "sin² θ", "cos² θ"],
+          answer: 1,
+          explanation: "1 - cos² θ equals sin² θ, and cosec² θ is 1 / sin² θ. Multiplying them gives 1."
+        },
+        {
+          q: "What is the value of cos(90° - θ) when θ = 30°?",
+          options: ["√3/2", "1/2", "1/√2", "0"],
+          answer: 1,
+          explanation: "cos(90° - 30°) = cos 60° = 1/2."
+        },
+        {
+          q: "In a triangle ABC, if angle A = 90°, side a = 10, and side b = 6, what is sin B?",
+          options: ["3/5", "4/5", "3/4", "5/3"],
+          answer: 0,
+          explanation: "In a right triangle at A, hypotenuse is a = 10 and side opposite to angle B is b = 6, so sin B = 6/10 = 3/5."
+        },
+        {
+          q: "What is the value of sin(2θ) when sin θ = 4/5 and cos θ = 3/5?",
+          options: ["12/25", "24/25", "7/25", "1"],
+          answer: 1,
+          explanation: "Using the double-angle formula sin(2θ) = 2 sin θ cos θ = 2 × (4/5) × (3/5) = 24/25."
         }
+      ];
+
+      const subjectBanks = {
+        "Maths-A": [
+          ...trigPool,
+          () => {
+            const a = r(2, 6), b = r(3, 8);
+            return {
+              q: `If f(x) = ${a}x + ${b}, what is the value of f(3)?`,
+              options: [`${a * 3 + b}`, `${a * 3 - b}`, `${a + b * 3}`, `${a * 2 + b}`],
+              answer: 0,
+              explanation: `Substitute x = 3 into the function: f(3) = ${a}(3) + ${b} = ${a * 3} + ${b} = ${a * 3 + b}.`
+            };
+          },
+          {
+            q: "If A is a 3 by 3 matrix and the determinant of A is 5, what is the determinant of 2A?",
+            options: ["10", "20", "40", "80"],
+            answer: 2,
+            explanation: "For a 3 by 3 matrix, multiplying every element by 2 multiplies the determinant by 2 cubed (8). So 8 × 5 = 40."
+          },
+          {
+            q: "What is the sum of the roots of the quadratic equation 2x² - 8x + 6 = 0?",
+            options: ["-4", "3", "4", "8"],
+            answer: 2,
+            explanation: "For ax² + bx + c = 0, the sum of roots is -b/a = -(-8)/2 = 4."
+          },
+          {
+            q: "What is the modulus of the complex number z = 3 + 4i?",
+            options: ["5", "7", "12", "25"],
+            answer: 0,
+            explanation: "The modulus is the square root of (3² + 4²), which is √(9 + 16) = √25 = 5."
+          },
+          {
+            q: "If two vectors a and b are perpendicular to each other, what is their dot product?",
+            options: ["1", "-1", "0", "2"],
+            answer: 2,
+            explanation: "The dot product includes cos 90°, which equals 0, so the dot product of perpendicular vectors is always 0."
+          }
+        ],
+        "Maths-B": [
+          ...trigPool.slice(0, 6),
+          () => {
+            const p = r(2, 6);
+            return {
+              q: `What is the derivative of x to the power ${p} with respect to x?`,
+              options: [`${p}x^${p - 1}`, `x^${p - 1}`, `${p}x^${p + 1}`, `${p - 1}x^${p}`],
+              answer: 0,
+              explanation: `By the power rule of differentiation, the derivative of xⁿ is n times xⁿ⁻¹, which gives ${p}x^${p - 1}.`
+            };
+          },
+          {
+            q: "What is the slope of the straight line 3x + 4y - 12 = 0?",
+            options: ["3/4", "-3/4", "4/3", "-4/3"],
+            answer: 1,
+            explanation: "Rewriting in y = mx + c form gives y = (-3/4)x + 3, so the slope m is -3/4."
+          },
+          {
+            q: "What is the radius of the circle x² + y² - 6x + 8y - 11 = 0?",
+            options: ["4", "5", "6", "36"],
+            answer: 2,
+            explanation: "Here g = -3, f = 4, and c = -11. Radius = √(g² + f² - c) = √(9 + 16 + 11) = √36 = 6."
+          },
+          {
+            q: "What is the limit of (sin 5x) / x as x approaches 0?",
+            options: ["0", "1", "5", "1/5"],
+            answer: 2,
+            explanation: "Using the standard limit rule that (sin kx)/x approaches k as x approaches 0, the answer is 5."
+          },
+          {
+            q: "Find the distance between the two points (1, 2) and (4, 6):",
+            options: ["3", "4", "5", "7"],
+            answer: 2,
+            explanation: "Using the distance formula √((4 - 1)² + (6 - 2)²) = √(9 + 16) = √25 = 5."
+          },
+          {
+            q: "What are the coordinates of the focus of the parabola y² = 16x?",
+            options: ["(4, 0)", "(0, 4)", "(-4, 0)", "(16, 0)"],
+            answer: 0,
+            explanation: "Comparing y² = 16x with y² = 4ax gives 4a = 16, so a = 4. The focus is at (4, 0)."
+          }
+        ],
+        "Physics": [
+          () => {
+            const m = r(2, 8), a = r(3, 7);
+            return {
+              q: `A body of mass ${m} kg accelerates at ${a} m/s². What is the net force acting on it?`,
+              options: [`${m + a} N`, `${m * a} N`, `${(m * a) / 2} N`, `${m * a * 2} N`],
+              answer: 1,
+              explanation: `By Newton's Second Law, Force = mass × acceleration = ${m} kg × ${a} m/s² = ${m * a} N.`
+            };
+          },
+          {
+            q: "What is the escape velocity from the surface of the Earth approximately?",
+            options: ["7.9 km/s", "9.8 km/s", "11.2 km/s", "3.0 × 10⁸ m/s"],
+            answer: 2,
+            explanation: "The minimum speed needed to escape Earth's gravitational pull without further propulsion is 11.2 km/s."
+          },
+          {
+            q: "Which wave phenomenon proves that light waves are transverse in nature?",
+            options: ["Interference", "Diffraction", "Polarization", "Reflection"],
+            answer: 2,
+            explanation: "Only transverse waves can be polarized; longitudinal waves like sound cannot undergo polarization."
+          },
+          {
+            q: "When a ray of light travels from air into glass, which property remains unchanged?",
+            options: ["Speed", "Wavelength", "Frequency", "Intensity"],
+            answer: 2,
+            explanation: "Frequency depends solely on the light source and stays constant when entering a new medium."
+          },
+          {
+            q: "What is the SI unit of magnetic flux?",
+            options: ["Tesla", "Weber", "Henry", "Gauss"],
+            answer: 1,
+            explanation: "Magnetic flux is measured in Weber (Wb), whereas Tesla is the unit of magnetic field strength."
+          },
+          {
+            q: "Two resistors of 4 ohms each connected in parallel have an equivalent resistance of:",
+            options: ["8 ohms", "4 ohms", "2 ohms", "1 ohm"],
+            answer: 2,
+            explanation: "For two equal resistors in parallel, equivalent resistance is half of one resistor: 4 / 2 = 2 ohms."
+          },
+          {
+            q: "What is the kinetic energy of a 2 kg object moving at a speed of 5 m/s?",
+            options: ["10 J", "25 J", "50 J", "5 J"],
+            answer: 1,
+            explanation: "Kinetic energy = 0.5 × mass × velocity² = 0.5 × 2 × 25 = 25 Joules."
+          },
+          {
+            q: "According to Lenz's law, the direction of induced current is governed by the conservation of:",
+            options: ["Electric charge", "Linear momentum", "Energy", "Mass"],
+            answer: 2,
+            explanation: "Lenz's law ensures that mechanical work is converted into electrical energy, obeying conservation of energy."
+          }
+        ],
+        "Chemistry": [
+          {
+            q: "What is the hybridization of carbon atoms in ethyne (acetylene) gas?",
+            options: ["sp³", "sp²", "sp", "dsp²"],
+            answer: 2,
+            explanation: "Each carbon in ethyne forms two sigma bonds and two pi bonds, resulting in linear sp hybridization."
+          },
+          {
+            q: "Which element in the periodic table has the highest electronegativity?",
+            options: ["Oxygen", "Chlorine", "Nitrogen", "Fluorine"],
+            answer: 3,
+            explanation: "Fluorine has the strongest attraction for shared electrons (3.98 on the Pauling scale)."
+          },
+          {
+            q: "What is the pH value of a 0.001 M hydrochloric acid (HCl) solution at 25°C?",
+            options: ["1", "2", "3", "11"],
+            answer: 2,
+            explanation: "Since HCl dissociates completely, hydrogen ion concentration is 10⁻³ M, which gives a pH of 3."
+          },
+          {
+            q: "What is the oxidation state of Chromium in potassium dichromate (K₂Cr₂O₇)?",
+            options: ["+3", "+5", "+6", "+7"],
+            answer: 2,
+            explanation: "Balancing the charges: 2(+1) + 2(Cr) + 7(-2) = 0 gives 2(Cr) = +12, so Chromium is +6."
+          },
+          {
+            q: "Which gas is released when zinc metal reacts with dilute sulfuric acid?",
+            options: ["Oxygen", "Sulfur dioxide", "Hydrogen", "Nitrogen"],
+            answer: 2,
+            explanation: "Zinc displaces hydrogen from dilute sulfuric acid to form zinc sulfate and hydrogen gas."
+          },
+          {
+            q: "What is the bond angle in a regular tetrahedral methane (CH₄) molecule?",
+            options: ["90°", "104.5°", "109.5°", "120°"],
+            answer: 2,
+            explanation: "Four equal bonding pairs around carbon arrange themselves at 109.5 degrees to minimize repulsion."
+          },
+          {
+            q: "How many sigma and pi bonds are present in one molecule of benzene (C₆H₆)?",
+            options: ["6 sigma and 3 pi", "12 sigma and 3 pi", "12 sigma and 6 pi", "6 sigma and 6 pi"],
+            answer: 1,
+            explanation: "Benzene contains 6 carbon-carbon single sigma bonds, 6 carbon-hydrogen sigma bonds, and 3 double-bond pi bonds."
+          },
+          {
+            q: "Which catalyst is used in the industrial Haber process to manufacture ammonia?",
+            options: ["Platinum", "Finely divided Iron", "Vanadium pentoxide", "Nickel"],
+            answer: 1,
+            explanation: "Finely divided iron with molybdenum as a promoter speeds up the reaction between nitrogen and hydrogen."
+          }
+        ]
+      };
+
+      let pool = [];
+      if (chapterMode === "Trigonometry") {
+        pool = [...trigPool];
+      } else if (chapterMode === "Core") {
+        pool = subjectBanks[subject].filter(item => !trigPool.includes(item));
+      } else {
+        pool = [...(subjectBanks[subject] || subjectBanks["Physics"])];
       }
-      throw new Error(lastErr || "Failed to connect to Gemini API");
+
+      // Shuffle
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      return pool.slice(0, Math.min(count, pool.length)).map(item =>
+        sanitizeQuestionObj(typeof item === "function" ? item() : item)
+      );
     }
 
     let draftQuestions = [];
@@ -352,7 +676,7 @@
       const snap = await get(ref(db, "exams/" + sub));
       if (snap.exists()) {
         const data = snap.val();
-        draftQuestions = data.questions || [];
+        draftQuestions = (data.questions || []).map(sanitizeQuestionObj);
         document.getElementById("marks-per-q").value = data.marksPerQuestion || 1;
         document.getElementById("neg-marks-per-q").value = data.negativeMarks || 0;
         document.getElementById("exam-duration").value = Math.round((data.durationSeconds || 600) / 60);
@@ -376,7 +700,7 @@
       document.getElementById("q-count").textContent = draftQuestions.length;
       const list = document.getElementById("draft-list");
       if (!draftQuestions.length) {
-        list.innerHTML = "<p style='color:#94a3b8; font-size:14px;'>No questions in list yet. Generate with AI or add manually above.</p>";
+        list.innerHTML = "<p style='color:#94a3b8; font-size:14px;'>No questions in list yet. Click 'Generate Clean Questions (No API)' or add manually above.</p>";
         return;
       }
       list.innerHTML = draftQuestions.map((item, i) => `
@@ -388,9 +712,7 @@
           <p style="margin:8px 0; font-size:13px; color:#cbd5e1;">
             ${item.options.map((o, idx) => idx === item.answer ? `<span style="color:#4ade80; font-weight:bold;">✔ ${o}</span>` : `<span>${o}</span>`).join(" &nbsp;|&nbsp; ")}
           </p>
-          <p style="margin:0; font-size:12px; color:#a5b4fc;">
-            <strong>Explanation:</strong> ${item.explanation ? item.explanation : "<span style='color:#fbbf24;'>Missing (Click 'Fill Missing AI Explanations')</span>"}
-          </p>
+          ${item.explanation ? `<p style="margin:0; font-size:12px; color:#a5b4fc;"><strong>Explanation:</strong> ${item.explanation}</p>` : ""}
         </div>
       `).join("");
     }
@@ -407,6 +729,101 @@
         draftQuestions = [];
         renderDrafts();
       }
+    });
+
+    // 1-Click Clean Plain-Word Generator (No API Key)
+    document.getElementById("builtin-gen-btn").addEventListener("click", () => {
+      const sub = subjectSelect.value;
+      const chapterMode = document.getElementById("builtin-chapter").value;
+      const count = parseInt(document.getElementById("builtin-count").value) || 5;
+      const generated = generateCleanBuiltInQuestions(sub, chapterMode, count);
+      draftQuestions = draftQuestions.concat(generated);
+      renderDrafts();
+      playSound("submit");
+      document.getElementById("builtin-status").textContent = `Added ${generated.length} clean ${sub} questions!`;
+    });
+
+    // Clean any existing draft questions
+    document.getElementById("clean-all-btn").addEventListener("click", () => {
+      draftQuestions = draftQuestions.map(sanitizeQuestionObj);
+      renderDrafts();
+      playSound("submit");
+      alert("All draft questions cleaned to plain words & Unicode!");
+    });
+
+    // Optional Gemini API Generator (Strictly Plain Words + Sanitized)
+    const geminiInput = document.getElementById("gemini-key");
+    geminiInput.value = localStorage.getItem("gemini_api_key") || "";
+    geminiInput.addEventListener("input", () => {
+      localStorage.setItem("gemini_api_key", geminiInput.value.trim());
+    });
+
+    document.getElementById("ai-gen-btn").addEventListener("click", async () => {
+      playSound("click");
+      const apiKey = geminiInput.value.trim();
+      const subject = subjectSelect.value;
+      const topic = document.getElementById("ai-topic").value.trim();
+      const difficulty = document.getElementById("ai-difficulty").value;
+      const count = parseInt(document.getElementById("ai-count").value) || 5;
+      const status = document.getElementById("ai-gen-status");
+      const btn = document.getElementById("ai-gen-btn");
+
+      if (!apiKey) return alert("Paste your Gemini API Key first, or use the green 'No API Key Needed' generator above.");
+      if (!topic) return alert("Enter a Chapter or Topic name.");
+
+      btn.disabled = true;
+      status.textContent = "Generating plain-word questions...";
+
+      const promptText = `Create ${count} multiple-choice questions for Subject: ${subject}, Chapter/Topic: ${topic}, Difficulty: ${difficulty}.
+CRITICAL FORMATTING RULES:
+1. Write ONLY in plain readable English words and simple Unicode symbols (such as sin θ, cos² θ, π/6, √3, H₂O, CO₂, 10⁻³, →, ×, ÷).
+2. NEVER use LaTeX syntax, NEVER use dollar signs ($), and NEVER use backslash commands like \\text, \\frac, \\theta, or \\rightarrow.
+3. Return ONLY a valid raw JSON array (no markdown fences) where every item follows:
+{
+  "q": "Plain word question text",
+  "options": ["Option A", "Option B", "Option C", "Option D"],
+  "answer": 0,
+  "explanation": "Clear plain-word 1-2 sentence explanation."
+}`;
+
+      const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
+      let success = false;
+      let lastErr = "";
+
+      for (const model of models) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            lastErr = data.error?.message || `HTTP ${res.status}`;
+            continue;
+          }
+          let raw = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          raw = raw.replace(/```json|```/gi, "").trim();
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            const cleaned = parsed.map(sanitizeQuestionObj);
+            draftQuestions = draftQuestions.concat(cleaned);
+            renderDrafts();
+            playSound("submit");
+            status.textContent = `Added ${cleaned.length} clean plain-word questions!`;
+            success = true;
+            break;
+          }
+        } catch (err) {
+          lastErr = err.message;
+        }
+      }
+
+      if (!success) {
+        playSound("alert");
+        status.textContent = `Error: ${lastErr}`;
+      }
+      btn.disabled = false;
     });
 
     // Add Manual Question
@@ -427,93 +844,45 @@
         return alert("Please enter the question and all 4 options.");
       }
 
-      draftQuestions.push({ q, options: opts, answer, explanation });
+      draftQuestions.push(sanitizeQuestionObj({ q, options: opts, answer, explanation }));
       renderDrafts();
       playSound("submit");
 
       ["m-q", "m-opt0", "m-opt1", "m-opt2", "m-opt3", "m-exp"].forEach(id => document.getElementById(id).value = "");
     });
 
-    // AI Question Generator
-    document.getElementById("ai-gen-btn").addEventListener("click", async () => {
+    // Bulk Paste Importer
+    document.getElementById("bulk-import-btn").addEventListener("click", () => {
       playSound("click");
-      const apiKey = geminiInput.value.trim();
-      const subject = subjectSelect.value;
-      const topic = document.getElementById("ai-topic").value.trim();
-      const difficulty = document.getElementById("ai-difficulty").value;
-      const count = parseInt(document.getElementById("ai-count").value) || 5;
-      const status = document.getElementById("ai-gen-status");
-      const btn = document.getElementById("ai-gen-btn");
+      const raw = document.getElementById("bulk-input").value.trim();
+      if (!raw) return alert("Paste at least one line first.");
 
-      if (!apiKey) return alert("Paste your Gemini API Key first.");
-      if (!topic) return alert("Enter a Chapter or Topic name.");
+      const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
+      const mapAns = { A: 0, B: 1, C: 2, D: 3 };
+      let added = 0;
 
-      btn.disabled = true;
-      status.textContent = "Generating AI questions & explanations...";
-
-      const promptText = `Create ${count} multiple-choice questions for Subject: ${subject}, Chapter/Topic: ${topic}, Difficulty: ${difficulty}.
-Return ONLY a valid raw JSON array (no markdown code fences, no extra text) where every item follows this exact schema:
-{
-  "q": "Question text",
-  "options": ["Option A", "Option B", "Option C", "Option D"],
-  "answer": 0,
-  "explanation": "Clear 1-2 sentence step-by-step explanation of why the correct option is right."
-}`;
-
-      try {
-        let raw = await callGeminiAPI(apiKey, promptText);
-        raw = raw.replace(/```json|```/gi, "").trim();
-        const generated = JSON.parse(raw);
-
-        if (!Array.isArray(generated)) throw new Error("Invalid format returned by AI");
-
-        draftQuestions = draftQuestions.concat(generated);
-        renderDrafts();
-        playSound("submit");
-        status.textContent = `Successfully added ${generated.length} questions!`;
-      } catch (err) {
-        console.error(err);
-        playSound("alert");
-        status.textContent = `Error: ${err.message}`;
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    // 1-Click Fill Missing AI Explanations for Manual Questions
-    document.getElementById("ai-fill-exp-btn").addEventListener("click", async () => {
-      playSound("click");
-      const apiKey = geminiInput.value.trim();
-      const status = document.getElementById("ai-gen-status");
-      const btn = document.getElementById("ai-fill-exp-btn");
-
-      if (!apiKey) return alert("Paste your Gemini API Key first.");
-      const missingIndices = draftQuestions
-        .map((q, idx) => (!q.explanation || !q.explanation.trim() ? idx : -1))
-        .filter(idx => idx !== -1);
-
-      if (!missingIndices.length) {
-        return alert("All questions already have explanations!");
-      }
-
-      btn.disabled = true;
-      status.textContent = `Generating explanations for ${missingIndices.length} question(s)...`;
-
-      try {
-        for (const idx of missingIndices) {
-          const item = draftQuestions[idx];
-          const promptText = `Explain in 1-2 concise sentences why "${item.options[item.answer]}" is the correct answer to this ${subjectSelect.value} question: "${item.q}". Return only the explanation text.`;
-          const expText = await callGeminiAPI(apiKey, promptText);
-          draftQuestions[idx].explanation = expText.trim();
+      lines.forEach(line => {
+        const parts = line.split("|").map(p => p.trim());
+        if (parts.length >= 6) {
+          const ansIdx = mapAns[parts[5].toUpperCase()] ?? 0;
+          draftQuestions.push(sanitizeQuestionObj({
+            q: parts[0],
+            options: [parts[1], parts[2], parts[3], parts[4]],
+            answer: ansIdx,
+            explanation: parts[6] || ""
+          }));
+          added++;
         }
+      });
+
+      if (added > 0) {
         renderDrafts();
         playSound("submit");
-        status.textContent = "All missing explanations filled!";
-      } catch (err) {
+        document.getElementById("bulk-input").value = "";
+        alert(`Imported ${added} clean questions!`);
+      } else {
         playSound("alert");
-        status.textContent = `Error: ${err.message}`;
-      } finally {
-        btn.disabled = false;
+        alert("Could not parse lines. Make sure each line uses | separators.");
       }
     });
 
@@ -527,20 +896,22 @@ Return ONLY a valid raw JSON array (no markdown code fences, no extra text) wher
       const aiExplanationEnabled = document.getElementById("ai-explain-toggle").checked;
       const updatedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
+      const cleanQuestions = draftQuestions.map(sanitizeQuestionObj);
+
       await set(ref(db, "exams/" + sub), {
         subject: sub,
         marksPerQuestion,
         negativeMarks,
         durationSeconds,
         aiExplanationEnabled,
-        questions: draftQuestions,
+        questions: cleanQuestions,
         updatedAt
       });
 
       liveBadge.className = "live-pill";
-      liveBadge.textContent = `LIVE (${draftQuestions.length} Qs • Updated ${updatedAt})`;
+      liveBadge.textContent = `LIVE (${cleanQuestions.length} Qs • Updated ${updatedAt})`;
       playSound("submit");
-      alert(`${sub} Exam is now LIVE for students!`);
+      alert(`${sub} Exam is now LIVE with clean plain-word formatting!`);
     });
 
     // Unpublish Subject Exam
