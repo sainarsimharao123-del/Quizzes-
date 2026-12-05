@@ -5,90 +5,139 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Student AI Proctored Exam Portal</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
-    .card { background: #1e293b; padding: 26px; border-radius: 14px; width: 100%; max-width: 760px; box-shadow: 0 12px 32px rgba(0,0,0,0.45); border: 1px solid #334155; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; user-select: none; -webkit-user-select: none; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 14px; }
+    .card { background: #1e293b; padding: 24px; border-radius: 14px; width: 100%; max-width: 800px; box-shadow: 0 12px 32px rgba(0,0,0,0.45); border: 1px solid #334155; }
     h1, h2 { margin-top: 0; color: #38bdf8; }
-    label { font-size: 14px; font-weight: 600; color: #cbd5e1; }
-    input, select { width: 100%; padding: 12px; margin: 6px 0 16px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 15px; }
-    button { background: #2563eb; color: white; border: none; padding: 14px 22px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; transition: transform 0.1s; }
+    label { font-size: 13px; font-weight: 600; color: #cbd5e1; display: block; margin-bottom: 5px; }
+    input[type="text"] { width: 100%; padding: 12px; margin-bottom: 14px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 15px; }
+    input[type="text"]:focus { outline: none; border-color: #38bdf8; }
+    button { background: #2563eb; color: white; border: none; padding: 14px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; width: 100%; transition: transform 0.1s, opacity 0.15s; }
     button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     .hidden { display: none !important; }
-    
-    /* Subject Pills */
-    .subject-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 8px 0 18px; }
-    .sub-card { background: #0f172a; border: 2px solid #334155; padding: 14px; border-radius: 10px; text-align: center; font-weight: bold; cursor: pointer; transition: 0.15s; }
-    .sub-card.selected { border-color: #38bdf8; background: #1e3a8a; color: #fff; }
 
-    /* Floating Camera */
-    #proctor-box { position: fixed; bottom: 16px; right: 16px; width: 175px; background: #000; border: 2px solid #22c55e; border-radius: 10px; overflow: hidden; z-index: 999; text-align: center; }
-    #proctor-box.danger { border-color: #ef4444; }
-    #webcam { width: 100%; height: 125px; object-fit: cover; transform: scaleX(-1); }
-    #ai-status { font-size: 11px; padding: 4px; background: #0f172a; color: #22c55e; font-weight: bold; }
+    /* Subject Selection Cards */
+    .subject-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
+    .sub-card { background: #0f172a; border: 2px solid #334155; padding: 14px 10px; border-radius: 10px; text-align: center; cursor: pointer; transition: 0.15s; position: relative; }
+    .sub-card.selected { border-color: #38bdf8; background: #1e3a8a; }
+    .sub-title { font-weight: 700; font-size: 15px; display: block; margin-bottom: 4px; }
+    .sub-status { font-size: 11px; padding: 2px 8px; border-radius: 12px; font-weight: 700; display: inline-block; }
+    .status-live { background: #065f46; color: #6ee7b7; }
+    .status-off { background: #334155; color: #94a3b8; }
 
-    /* Quiz & Options */
-    .header-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 12px; margin-bottom: 20px; flex-wrap: wrap; gap: 8px; }
-    .timer { background: #dc2626; padding: 6px 14px; border-radius: 6px; font-weight: bold; }
-    .question-block { margin-bottom: 20px; background: #0f172a; padding: 16px; border-radius: 10px; border: 1px solid #1e293b; }
-    .option-label { display: flex; align-items: center; gap: 10px; padding: 11px; margin: 7px 0; background: #1e293b; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+    /* Warning Box */
+    .rules-box { font-size: 12.5px; color: #fde68a; background: #451a03; border: 1px solid #b45309; padding: 12px; border-radius: 8px; margin-bottom: 16px; line-height: 1.5; }
+
+    /* Floating Camera Proctor */
+    #proctor-box { position: fixed; bottom: 14px; right: 14px; width: 160px; background: #000; border: 2px solid #22c55e; border-radius: 10px; overflow: hidden; z-index: 999; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.6); }
+    #proctor-box.danger { border-color: #ef4444; animation: pulse 0.8s infinite alternate; }
+    @keyframes pulse { from { box-shadow: 0 0 6px #ef4444; } to { box-shadow: 0 0 18px #ef4444; } }
+    #webcam { width: 100%; height: 112px; object-fit: cover; transform: scaleX(-1); display: block; }
+    #ai-status { font-size: 10.5px; padding: 4px; background: #0f172a; color: #22c55e; font-weight: 700; }
+
+    /* Quiz Top Header & Progress */
+    .header-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+    .timer { background: #dc2626; padding: 6px 14px; border-radius: 6px; font-weight: 800; font-size: 15px; letter-spacing: 0.5px; }
+    .progress-wrap { background: #0f172a; height: 8px; border-radius: 6px; overflow: hidden; margin-bottom: 14px; }
+    .progress-fill { background: #38bdf8; height: 100%; width: 0%; transition: width 0.25s; }
+
+    /* Question Palette */
+    .palette { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .pal-btn { width: 32px; height: 32px; border-radius: 6px; background: #0f172a; border: 1px solid #334155; color: #cbd5e1; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .pal-btn.answered { background: #15803d; border-color: #22c55e; color: #fff; }
+
+    /* Question Cards */
+    .question-block { margin-bottom: 18px; background: #0f172a; padding: 16px; border-radius: 10px; border: 1px solid #334155; }
+    .option-label { display: flex; align-items: center; gap: 10px; padding: 11px 12px; margin: 7px 0; background: #1e293b; border-radius: 8px; cursor: pointer; border: 1px solid #334155; transition: background 0.15s, border-color 0.15s; }
     .option-label:hover { background: #334155; }
-    .option-label input { width: auto; margin: 0; transform: scale(1.2); }
+    .option-label input { width: auto; margin: 0; transform: scale(1.2); accent-color: #38bdf8; }
 
-    /* Review Cards */
+    /* Result & AI Review */
+    .score-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+    .sum-box { background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; }
+    .sum-box span { font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 700; }
+    .sum-box strong { display: block; font-size: 20px; margin-top: 4px; }
     .review-card { text-align: left; background: #0f172a; padding: 14px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid #ef4444; }
     .review-card.correct { border-left-color: #22c55e; }
-    .ai-exp-box { background: #1e1b4b; border: 1px solid #6366f1; padding: 10px; border-radius: 6px; margin-top: 8px; font-size: 13px; color: #c7d2fe; }
+    .review-card.skipped { border-left-color: #f59e0b; }
+    .ai-exp-box { background: #1e1b4b; border: 1px solid #6366f1; padding: 10px 12px; border-radius: 6px; margin-top: 8px; font-size: 13px; color: #e0e7ff; line-height: 1.45; }
   </style>
 </head>
 <body>
 
-  <!-- STEP 1: STUDENT DETAILS & SUBJECT SELECTION -->
+  <!-- STEP 1: STUDENT REGISTRATION & SUBJECT SELECTOR -->
   <div id="setup-screen" class="card">
-    <h1>Online Proctored Exam</h1>
-    <p style="font-size:13px; color:#fbbf24; background:#451a03; padding:10px; border-radius:8px;">
-      Camera & Fullscreen required. Switching tabs, exiting fullscreen, or leaving camera frame will automatically submit your exam.
-    </p>
+    <h1>AI Proctored Exam Portal</h1>
+    <div class="rules-box">
+      <strong>Strict AI Proctoring Rules:</strong>
+      <br>• Front camera & Fullscreen mode are mandatory throughout the exam.
+      <br>• Switching tabs, opening AI apps, splitting screen, exiting fullscreen, or leaving the camera frame will <strong>immediately auto-submit</strong> your test.
+    </div>
 
-    <label>Full Name</label>
-    <input type="text" id="student-name" placeholder="Enter your full name" />
+    <label>Student Full Name</label>
+    <input type="text" id="student-name" placeholder="Enter your full name" autocomplete="off" />
 
     <label>Class / Section</label>
-    <input type="text" id="student-class" placeholder="e.g., Inter 1st Year MPC" />
+    <input type="text" id="student-class" placeholder="e.g., Inter 1st Year MPC-A" autocomplete="off" />
 
     <label>Select Exam Subject</label>
     <div class="subject-grid" id="subject-grid">
-      <div class="sub-card selected" data-sub="Maths-A">Maths-A</div>
-      <div class="sub-card" data-sub="Maths-B">Maths-B</div>
-      <div class="sub-card" data-sub="Physics">Physics</div>
-      <div class="sub-card" data-sub="Chemistry">Chemistry</div>
+      <div class="sub-card selected" data-sub="Maths-A">
+        <span class="sub-title">Maths-A</span>
+        <span class="sub-status status-off" id="badge-Maths-A">Checking...</span>
+      </div>
+      <div class="sub-card" data-sub="Maths-B">
+        <span class="sub-title">Maths-B</span>
+        <span class="sub-status status-off" id="badge-Maths-B">Checking...</span>
+      </div>
+      <div class="sub-card" data-sub="Physics">
+        <span class="sub-title">Physics</span>
+        <span class="sub-status status-off" id="badge-Physics">Checking...</span>
+      </div>
+      <div class="sub-card" data-sub="Chemistry">
+        <span class="sub-title">Chemistry</span>
+        <span class="sub-status status-off" id="badge-Chemistry">Checking...</span>
+      </div>
     </div>
 
     <button id="start-btn">Enable Camera & Start Exam</button>
-    <p id="setup-msg" style="color:#f87171; margin-top:10px; font-weight:600;"></p>
+    <p id="setup-msg" style="color:#f87171; margin-top:10px; font-size:13.5px; font-weight:600; text-align:center;"></p>
   </div>
 
-  <!-- STEP 2: ACTIVE QUIZ -->
+  <!-- STEP 2: ACTIVE EXAM INTERFACE -->
   <div id="quiz-screen" class="card hidden">
     <div class="header-bar">
       <div>
-        <strong id="display-name"></strong> • <span id="display-class"></span>
-        <div style="font-size:13px; color:#38bdf8; font-weight:bold;" id="display-subject"></div>
+        <strong id="display-name"></strong> • <span id="display-class" style="color:#94a3b8;"></span>
+        <div style="font-size:13px; color:#38bdf8; font-weight:700;" id="display-subject"></div>
       </div>
       <div class="timer" id="timer-display">00:00</div>
     </div>
+
+    <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="palette" id="question-palette"></div>
+
     <div id="questions-container"></div>
-    <button id="submit-btn" style="background:#16a34a;">Submit Exam</button>
+    <button id="submit-btn" style="background:#16a34a; margin-top:8px;">Submit Exam Now</button>
   </div>
 
   <!-- STEP 3: INSTANT MARKS & AI EXPLANATION REVIEW -->
   <div id="result-screen" class="card hidden" style="text-align:center;">
-    <h1>Exam Completed</h1>
-    <p id="result-reason" style="color:#fbbf24; font-weight:bold;"></p>
-    <h2 id="score-display" style="font-size:34px; margin:14px 0; color:#4ade80;"></h2>
-    <div id="review-container" style="margin-top:20px;"></div>
+    <h1 id="result-title">Exam Submitted</h1>
+    <p id="result-reason" style="color:#fbbf24; font-weight:700; margin-bottom:6px;"></p>
+    <h2 id="score-display" style="font-size:34px; margin:10px 0; color:#4ade80;"></h2>
+
+    <div class="score-summary">
+      <div class="sum-box"><span>Correct</span><strong id="sum-correct" style="color:#4ade80;">0</strong></div>
+      <div class="sum-box"><span>Wrong</span><strong id="sum-wrong" style="color:#f87171;">0</strong></div>
+      <div class="sum-box"><span>Skipped</span><strong id="sum-skipped" style="color:#fbbf24;">0</strong></div>
+    </div>
+
+    <div id="review-container" style="margin-top:18px;"></div>
   </div>
 
-  <!-- FLOATING WEBCAM -->
+  <!-- FLOATING WEBCAM PROCTOR -->
   <div id="proctor-box" class="hidden">
     <video id="webcam" autoplay playsinline muted></video>
     <div id="ai-status">AI: Initializing...</div>
@@ -96,7 +145,7 @@
 
   <script type="module">
     import { db, playSound } from "./firebase-config.js";
-    import { ref, set, update, get } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+    import { ref, set, update, get, onValue } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
     import { FaceDetector, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 
     let selectedSubject = "Maths-A";
@@ -114,7 +163,23 @@
     const aiStatus = document.getElementById("ai-status");
     const proctorBox = document.getElementById("proctor-box");
 
-    // Subject Selection with Click Sound
+    // Live Check for Published Subjects
+    const subjects = ["Maths-A", "Maths-B", "Physics", "Chemistry"];
+    onValue(ref(db, "exams"), (snapshot) => {
+      const exams = snapshot.val() || {};
+      subjects.forEach(sub => {
+        const badge = document.getElementById("badge-" + sub);
+        if (exams[sub] && exams[sub].questions?.length) {
+          badge.textContent = `LIVE (${exams[sub].questions.length} Qs)`;
+          badge.className = "sub-status status-live";
+        } else {
+          badge.textContent = "Not Released";
+          badge.className = "sub-status status-off";
+        }
+      });
+    });
+
+    // Subject Card Selection
     document.querySelectorAll(".sub-card").forEach(card => {
       card.addEventListener("click", () => {
         playSound("click");
@@ -142,43 +207,54 @@
       const name = document.getElementById("student-name").value.trim();
       const sClass = document.getElementById("student-class").value.trim();
       const msg = document.getElementById("setup-msg");
+      const startBtn = document.getElementById("start-btn");
 
       if (!name || !sClass) {
         playSound("alert");
-        msg.textContent = "Please enter your Name and Class.";
+        msg.textContent = "Please enter both your Full Name and Class.";
         return;
       }
 
-      msg.textContent = `Checking ${selectedSubject} exam & enabling camera...`;
+      // Prevent duplicate attempts for the same subject on this browser
+      const attemptKey = `attempted_${selectedSubject}_${name.toLowerCase()}`;
+      if (localStorage.getItem(attemptKey) === "true") {
+        playSound("alert");
+        msg.textContent = `You have already submitted the ${selectedSubject} exam.`;
+        return;
+      }
+
+      startBtn.disabled = true;
+      msg.textContent = `Loading ${selectedSubject} exam & initializing AI camera...`;
 
       try {
-        // 1. Fetch Published Exam for Selected Subject
+        // 1. Fetch Exam Data
         const examSnap = await get(ref(db, "exams/" + selectedSubject));
         if (!examSnap.exists() || !examSnap.val().questions?.length) {
           playSound("alert");
-          msg.textContent = `No exam has been released for ${selectedSubject} yet. Contact your teacher.`;
+          msg.textContent = `No exam is currently published for ${selectedSubject}.`;
+          startBtn.disabled = false;
           return;
         }
         activeExamData = examSnap.val();
         timeLeft = activeExamData.durationSeconds || 600;
 
-        // 2. Request Camera
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        // 2. Request Webcam Permission
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
         video.srcObject = stream;
         await video.play();
 
-        // 3. Load AI Face Detection
+        // 3. Load MediaPipe Face Detector
         await initAI();
 
-        // 4. Fullscreen
+        // 4. Request Fullscreen Mode
         if (document.documentElement.requestFullscreen) {
           await document.documentElement.requestFullscreen().catch(() => {});
         }
 
         const maxMarks = activeExamData.questions.length * (activeExamData.marksPerQuestion || 1);
 
-        // 5. Log Active Student in Firebase
-        studentId = Date.now() + "_" + name.replace(/\s+/g, "_");
+        // 5. Register Student Session in Firebase
+        studentId = Date.now() + "_" + name.replace(/[^a-zA-Z0-9]/g, "_");
         await set(ref(db, "exam_sessions/" + studentId), {
           name,
           class: sClass,
@@ -187,14 +263,16 @@
           reason: "Writing Exam",
           score: 0,
           maxMarks,
-          startedAt: new Date().toLocaleTimeString()
+          startedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         });
 
-        // 6. Render Quiz
+        // 6. Setup Quiz UI
         document.getElementById("display-name").textContent = name;
         document.getElementById("display-class").textContent = sClass;
-        document.getElementById("display-subject").textContent = `${selectedSubject} (${activeExamData.marksPerQuestion} Mark/Q)`;
-        renderQuestions();
+        const negText = activeExamData.negativeMarks ? ` | -${activeExamData.negativeMarks} Wrong` : "";
+        document.getElementById("display-subject").textContent = `${selectedSubject} (+${activeExamData.marksPerQuestion} Mark/Q${negText})`;
+
+        renderQuizUI();
 
         document.getElementById("setup-screen").classList.add("hidden");
         document.getElementById("quiz-screen").classList.remove("hidden");
@@ -207,27 +285,41 @@
 
       } catch (err) {
         playSound("alert");
-        msg.textContent = "Camera access is required to take this exam.";
+        startBtn.disabled = false;
+        msg.textContent = "Camera access was denied or blocked. Open this link in Chrome/Safari and allow camera permissions.";
         console.error(err);
       }
     });
 
-    function renderQuestions() {
+    function renderQuizUI() {
       const container = document.getElementById("questions-container");
+      const palette = document.getElementById("question-palette");
+      const totalQ = activeExamData.questions.length;
+
+      palette.innerHTML = activeExamData.questions.map((_, idx) => `
+        <div class="pal-btn" id="pal-${idx}" onclick="document.getElementById('qblock-${idx}').scrollIntoView({behavior:'smooth'})">${idx + 1}</div>
+      `).join("");
+
       container.innerHTML = activeExamData.questions.map((item, idx) => `
-        <div class="question-block">
-          <p><strong>Q${idx + 1}.</strong> ${item.q}</p>
+        <div class="question-block" id="qblock-${idx}">
+          <p style="margin-top:0;"><strong>Q${idx + 1}.</strong> ${item.q}</p>
           ${item.options.map((opt, optIdx) => `
             <label class="option-label">
-              <input type="radio" name="q_${idx}" value="${optIdx}" /> ${opt}
+              <input type="radio" name="q_${idx}" value="${optIdx}" data-qidx="${idx}" />
+              <span>${opt}</span>
             </label>
           `).join("")}
         </div>
       `).join("");
 
-      // Play sound whenever student clicks an option
       container.querySelectorAll("input[type='radio']").forEach(radio => {
-        radio.addEventListener("change", () => playSound("click"));
+        radio.addEventListener("change", (e) => {
+          playSound("click");
+          const qIdx = e.target.dataset.qidx;
+          document.getElementById(`pal-${qIdx}`).classList.add("answered");
+          const answeredCount = document.querySelectorAll(".pal-btn.answered").length;
+          document.getElementById("progress-fill").style.width = `${(answeredCount / totalQ) * 100}%`;
+        });
       });
     }
 
@@ -248,7 +340,7 @@
 
         const track = video.srcObject?.getVideoTracks()[0];
         if (!track || !track.enabled || track.muted) {
-          submitExam("Cheating Detected: Camera Blocked/Off");
+          submitExam("Cheating Detected: Camera Disabled/Blocked");
           return;
         }
 
@@ -265,7 +357,7 @@
           noFaceSeconds++;
           proctorBox.classList.add("danger");
           aiStatus.style.color = "#ef4444";
-          aiStatus.textContent = `AI: No Face (${noFaceSeconds}/4s)`;
+          aiStatus.textContent = `AI: No Face! (${noFaceSeconds}/4s)`;
           if (noFaceSeconds >= 4) submitExam("AI Alert: Left Camera Frame");
         } else if (faceCount > 1) {
           multiFaceSeconds++;
@@ -277,24 +369,29 @@
       }, 1000);
     }
 
+    // Anti-Cheating Browser Triggers
     document.addEventListener("visibilitychange", () => {
-      if (examActive && document.hidden) submitExam("Cheating Detected: Tab Switched");
+      if (examActive && document.hidden) submitExam("Cheating Detected: Switched Tab / Minimized");
     });
 
     window.addEventListener("blur", () => {
-      if (examActive) submitExam("Cheating Detected: Switched App / AI Tool");
+      if (examActive) submitExam("Cheating Detected: Opened Another App / AI Tool");
     });
 
     document.addEventListener("fullscreenchange", () => {
-      if (examActive && !document.fullscreenElement) submitExam("Cheating Detected: Exited Fullscreen");
+      if (examActive && !document.fullscreenElement) submitExam("Cheating Detected: Exited Fullscreen Mode");
     });
 
     document.addEventListener("contextmenu", e => e.preventDefault());
     document.addEventListener("copy", e => e.preventDefault());
     document.addEventListener("paste", e => e.preventDefault());
+    document.addEventListener("cut", e => e.preventDefault());
 
     document.getElementById("submit-btn").addEventListener("click", () => {
-      submitExam("Normal Submission");
+      playSound("click");
+      if (confirm("Are you sure you want to submit your exam now?")) {
+        submitExam("Normal Submission");
+      }
     });
 
     async function submitExam(reason) {
@@ -306,27 +403,45 @@
       const isCheating = reason !== "Normal Submission" && reason !== "Time Expired";
       playSound(isCheating ? "alert" : "submit");
 
-      const marksPerQ = activeExamData.marksPerQuestion || 1;
+      const name = document.getElementById("student-name").value.trim();
+      localStorage.setItem(`attempted_${selectedSubject}_${name.toLowerCase()}`, "true");
+
+      const marksPerQ = parseFloat(activeExamData.marksPerQuestion) || 1;
+      const negMarks = parseFloat(activeExamData.negativeMarks) || 0;
       const maxMarks = activeExamData.questions.length * marksPerQ;
+
       let score = 0;
+      let correctCount = 0;
+      let wrongCount = 0;
+      let skippedCount = 0;
       let reviewHTML = "";
 
       activeExamData.questions.forEach((item, idx) => {
         const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
         const chosenIdx = selected ? parseInt(selected.value) : -1;
+        const isSkipped = chosenIdx === -1;
         const isCorrect = chosenIdx === item.answer;
 
-        if (isCorrect) score += marksPerQ;
+        if (isSkipped) {
+          skippedCount++;
+        } else if (isCorrect) {
+          score += marksPerQ;
+          correctCount++;
+        } else {
+          score -= negMarks;
+          wrongCount++;
+        }
 
-        const chosenText = chosenIdx >= 0 ? item.options[chosenIdx] : "Not Answered";
+        const chosenText = isSkipped ? "Not Answered" : item.options[chosenIdx];
         const correctText = item.options[item.answer];
+        const cardClass = isCorrect ? "correct" : (isSkipped ? "skipped" : "");
 
         reviewHTML += `
-          <div class="review-card ${isCorrect ? "correct" : ""}">
+          <div class="review-card ${cardClass}">
             <p style="margin:0 0 6px;"><strong>Q${idx + 1}. ${item.q}</strong></p>
-            <p style="margin:0; font-size:14px;">
-              Your Answer: <span style="color:${isCorrect ? "#4ade80" : "#f87171"}; font-weight:bold;">${chosenText}</span>
-              ${!isCorrect ? ` | Correct Option: <span style="color:#4ade80; font-weight:bold;">${correctText}</span>` : ""}
+            <p style="margin:0; font-size:13.5px;">
+              Your Answer: <span style="color:${isCorrect ? "#4ade80" : (isSkipped ? "#fbbf24" : "#f87171")}; font-weight:700;">${chosenText}</span>
+              ${!isCorrect ? `<br>Correct Answer: <span style="color:#4ade80; font-weight:700;">${correctText}</span>` : ""}
             </p>
             ${(!isCorrect && activeExamData.aiExplanationEnabled && item.explanation)
               ? `<div class="ai-exp-box"><strong>AI Explanation:</strong> ${item.explanation}</div>`
@@ -335,23 +450,35 @@
         `;
       });
 
+      score = Math.round(score * 100) / 100;
+
       await update(ref(db, "exam_sessions/" + studentId), {
         status: isCheating ? "Auto-Submitted (Flagged)" : "Submitted",
         reason,
         score,
         maxMarks,
-        submittedAt: new Date().toLocaleTimeString()
+        submittedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
 
       if (video.srcObject) {
         video.srcObject.getTracks().forEach(t => t.stop());
       }
 
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+
       document.getElementById("quiz-screen").classList.add("hidden");
       proctorBox.classList.add("hidden");
       document.getElementById("result-screen").classList.remove("hidden");
+
+      document.getElementById("result-title").textContent = isCheating ? "Auto-Submitted (Violation)" : "Exam Completed";
+      document.getElementById("result-title").style.color = isCheating ? "#f87171" : "#38bdf8";
       document.getElementById("result-reason").textContent = "Status: " + reason;
-      document.getElementById("score-display").textContent = `Your Marks: ${score} / ${maxMarks}`;
+      document.getElementById("score-display").textContent = `Marks: ${score} / ${maxMarks}`;
+      document.getElementById("sum-correct").textContent = correctCount;
+      document.getElementById("sum-wrong").textContent = wrongCount;
+      document.getElementById("sum-skipped").textContent = skippedCount;
       document.getElementById("review-container").innerHTML = reviewHTML;
     }
   </script>
