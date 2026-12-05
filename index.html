@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student AI Proctored Exam Portal</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
+    .card { background: #1e293b; padding: 26px; border-radius: 14px; width: 100%; max-width: 760px; box-shadow: 0 12px 32px rgba(0,0,0,0.45); border: 1px solid #334155; }
+    h1, h2 { margin-top: 0; color: #38bdf8; }
+    label { font-size: 14px; font-weight: 600; color: #cbd5e1; }
+    input, select { width: 100%; padding: 12px; margin: 6px 0 16px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 15px; }
+    button { background: #2563eb; color: white; border: none; padding: 14px 22px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; transition: transform 0.1s; }
+    button:active { transform: scale(0.98); }
+    .hidden { display: none !important; }
+    
+    /* Subject Pills */
+    .subject-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 8px 0 18px; }
+    .sub-card { background: #0f172a; border: 2px solid #334155; padding: 14px; border-radius: 10px; text-align: center; font-weight: bold; cursor: pointer; transition: 0.15s; }
+    .sub-card.selected { border-color: #38bdf8; background: #1e3a8a; color: #fff; }
+
+    /* Floating Camera */
+    #proctor-box { position: fixed; bottom: 16px; right: 16px; width: 175px; background: #000; border: 2px solid #22c55e; border-radius: 10px; overflow: hidden; z-index: 999; text-align: center; }
+    #proctor-box.danger { border-color: #ef4444; }
+    #webcam { width: 100%; height: 125px; object-fit: cover; transform: scaleX(-1); }
+    #ai-status { font-size: 11px; padding: 4px; background: #0f172a; color: #22c55e; font-weight: bold; }
+
+    /* Quiz & Options */
+    .header-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 12px; margin-bottom: 20px; flex-wrap: wrap; gap: 8px; }
+    .timer { background: #dc2626; padding: 6px 14px; border-radius: 6px; font-weight: bold; }
+    .question-block { margin-bottom: 20px; background: #0f172a; padding: 16px; border-radius: 10px; border: 1px solid #1e293b; }
+    .option-label { display: flex; align-items: center; gap: 10px; padding: 11px; margin: 7px 0; background: #1e293b; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+    .option-label:hover { background: #334155; }
+    .option-label input { width: auto; margin: 0; transform: scale(1.2); }
+
+    /* Review Cards */
+    .review-card { text-align: left; background: #0f172a; padding: 14px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid #ef4444; }
+    .review-card.correct { border-left-color: #22c55e; }
+    .ai-exp-box { background: #1e1b4b; border: 1px solid #6366f1; padding: 10px; border-radius: 6px; margin-top: 8px; font-size: 13px; color: #c7d2fe; }
+  </style>
+</head>
+<body>
+
+  <!-- STEP 1: STUDENT DETAILS & SUBJECT SELECTION -->
+  <div id="setup-screen" class="card">
+    <h1>Online Proctored Exam</h1>
+    <p style="font-size:13px; color:#fbbf24; background:#451a03; padding:10px; border-radius:8px;">
+      Camera & Fullscreen required. Switching tabs, exiting fullscreen, or leaving camera frame will automatically submit your exam.
+    </p>
+
+    <label>Full Name</label>
+    <input type="text" id="student-name" placeholder="Enter your full name" />
+
+    <label>Class / Section</label>
+    <input type="text" id="student-class" placeholder="e.g., Inter 1st Year MPC" />
+
+    <label>Select Exam Subject</label>
+    <div class="subject-grid" id="subject-grid">
+      <div class="sub-card selected" data-sub="Maths-A">Maths-A</div>
+      <div class="sub-card" data-sub="Maths-B">Maths-B</div>
+      <div class="sub-card" data-sub="Physics">Physics</div>
+      <div class="sub-card" data-sub="Chemistry">Chemistry</div>
+    </div>
+
+    <button id="start-btn">Enable Camera & Start Exam</button>
+    <p id="setup-msg" style="color:#f87171; margin-top:10px; font-weight:600;"></p>
+  </div>
+
+  <!-- STEP 2: ACTIVE QUIZ -->
+  <div id="quiz-screen" class="card hidden">
+    <div class="header-bar">
+      <div>
+        <strong id="display-name"></strong> • <span id="display-class"></span>
+        <div style="font-size:13px; color:#38bdf8; font-weight:bold;" id="display-subject"></div>
+      </div>
+      <div class="timer" id="timer-display">00:00</div>
+    </div>
+    <div id="questions-container"></div>
+    <button id="submit-btn" style="background:#16a34a;">Submit Exam</button>
+  </div>
+
+  <!-- STEP 3: INSTANT MARKS & AI EXPLANATION REVIEW -->
+  <div id="result-screen" class="card hidden" style="text-align:center;">
+    <h1>Exam Completed</h1>
+    <p id="result-reason" style="color:#fbbf24; font-weight:bold;"></p>
+    <h2 id="score-display" style="font-size:34px; margin:14px 0; color:#4ade80;"></h2>
+    <div id="review-container" style="margin-top:20px;"></div>
+  </div>
+
+  <!-- FLOATING WEBCAM -->
+  <div id="proctor-box" class="hidden">
+    <video id="webcam" autoplay playsinline muted></video>
+    <div id="ai-status">AI: Initializing...</div>
+  </div>
+
+  <script type="module">
+    import { db, playSound } from "./firebase-config.js";
+    import { ref, set, update, get } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+    import { FaceDetector, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+    let selectedSubject = "Maths-A";
+    let activeExamData = null;
+    let studentId = "";
+    let examActive = false;
+    let isSubmitting = false;
+    let noFaceSeconds = 0;
+    let multiFaceSeconds = 0;
+    let faceDetector = null;
+    let timerInterval = null;
+    let timeLeft = 600;
+
+    const video = document.getElementById("webcam");
+    const aiStatus = document.getElementById("ai-status");
+    const proctorBox = document.getElementById("proctor-box");
+
+    // Subject Selection with Click Sound
+    document.querySelectorAll(".sub-card").forEach(card => {
+      card.addEventListener("click", () => {
+        playSound("click");
+        document.querySelectorAll(".sub-card").forEach(c => c.classList.remove("selected"));
+        card.classList.add("selected");
+        selectedSubject = card.dataset.sub;
+      });
+    });
+
+    async function initAI() {
+      const vision = await FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+      );
+      faceDetector = await FaceDetector.createFromOptions(vision, {
+        baseOptions: {
+          modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite",
+          delegate: "GPU"
+        },
+        runningMode: "VIDEO"
+      });
+    }
+
+    document.getElementById("start-btn").addEventListener("click", async () => {
+      playSound("click");
+      const name = document.getElementById("student-name").value.trim();
+      const sClass = document.getElementById("student-class").value.trim();
+      const msg = document.getElementById("setup-msg");
+
+      if (!name || !sClass) {
+        playSound("alert");
+        msg.textContent = "Please enter your Name and Class.";
+        return;
+      }
+
+      msg.textContent = `Checking ${selectedSubject} exam & enabling camera...`;
+
+      try {
+        // 1. Fetch Published Exam for Selected Subject
+        const examSnap = await get(ref(db, "exams/" + selectedSubject));
+        if (!examSnap.exists() || !examSnap.val().questions?.length) {
+          playSound("alert");
+          msg.textContent = `No exam has been released for ${selectedSubject} yet. Contact your teacher.`;
+          return;
+        }
+        activeExamData = examSnap.val();
+        timeLeft = activeExamData.durationSeconds || 600;
+
+        // 2. Request Camera
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        video.srcObject = stream;
+        await video.play();
+
+        // 3. Load AI Face Detection
+        await initAI();
+
+        // 4. Fullscreen
+        if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen().catch(() => {});
+        }
+
+        const maxMarks = activeExamData.questions.length * (activeExamData.marksPerQuestion || 1);
+
+        // 5. Log Active Student in Firebase
+        studentId = Date.now() + "_" + name.replace(/\s+/g, "_");
+        await set(ref(db, "exam_sessions/" + studentId), {
+          name,
+          class: sClass,
+          subject: selectedSubject,
+          status: "In Progress",
+          reason: "Writing Exam",
+          score: 0,
+          maxMarks,
+          startedAt: new Date().toLocaleTimeString()
+        });
+
+        // 6. Render Quiz
+        document.getElementById("display-name").textContent = name;
+        document.getElementById("display-class").textContent = sClass;
+        document.getElementById("display-subject").textContent = `${selectedSubject} (${activeExamData.marksPerQuestion} Mark/Q)`;
+        renderQuestions();
+
+        document.getElementById("setup-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        proctorBox.classList.remove("hidden");
+
+        playSound("submit");
+        examActive = true;
+        startTimer();
+        runAIProctorLoop();
+
+      } catch (err) {
+        playSound("alert");
+        msg.textContent = "Camera access is required to take this exam.";
+        console.error(err);
+      }
+    });
+
+    function renderQuestions() {
+      const container = document.getElementById("questions-container");
+      container.innerHTML = activeExamData.questions.map((item, idx) => `
+        <div class="question-block">
+          <p><strong>Q${idx + 1}.</strong> ${item.q}</p>
+          ${item.options.map((opt, optIdx) => `
+            <label class="option-label">
+              <input type="radio" name="q_${idx}" value="${optIdx}" /> ${opt}
+            </label>
+          `).join("")}
+        </div>
+      `).join("");
+
+      // Play sound whenever student clicks an option
+      container.querySelectorAll("input[type='radio']").forEach(radio => {
+        radio.addEventListener("change", () => playSound("click"));
+      });
+    }
+
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        if (!examActive) return;
+        timeLeft--;
+        const mins = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+        const secs = String(timeLeft % 60).padStart(2, "0");
+        document.getElementById("timer-display").textContent = `${mins}:${secs}`;
+        if (timeLeft <= 0) submitExam("Time Expired");
+      }, 1000);
+    }
+
+    function runAIProctorLoop() {
+      setInterval(() => {
+        if (!examActive || !faceDetector || video.readyState < 2) return;
+
+        const track = video.srcObject?.getVideoTracks()[0];
+        if (!track || !track.enabled || track.muted) {
+          submitExam("Cheating Detected: Camera Blocked/Off");
+          return;
+        }
+
+        const detections = faceDetector.detectForVideo(video, performance.now()).detections;
+        const faceCount = detections.length;
+
+        if (faceCount === 1) {
+          noFaceSeconds = 0;
+          multiFaceSeconds = 0;
+          proctorBox.classList.remove("danger");
+          aiStatus.style.color = "#22c55e";
+          aiStatus.textContent = "AI: Verified (1 Face)";
+        } else if (faceCount === 0) {
+          noFaceSeconds++;
+          proctorBox.classList.add("danger");
+          aiStatus.style.color = "#ef4444";
+          aiStatus.textContent = `AI: No Face (${noFaceSeconds}/4s)`;
+          if (noFaceSeconds >= 4) submitExam("AI Alert: Left Camera Frame");
+        } else if (faceCount > 1) {
+          multiFaceSeconds++;
+          proctorBox.classList.add("danger");
+          aiStatus.style.color = "#ef4444";
+          aiStatus.textContent = `AI: ${faceCount} Faces!`;
+          if (multiFaceSeconds >= 2) submitExam("AI Alert: Multiple People Detected");
+        }
+      }, 1000);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (examActive && document.hidden) submitExam("Cheating Detected: Tab Switched");
+    });
+
+    window.addEventListener("blur", () => {
+      if (examActive) submitExam("Cheating Detected: Switched App / AI Tool");
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      if (examActive && !document.fullscreenElement) submitExam("Cheating Detected: Exited Fullscreen");
+    });
+
+    document.addEventListener("contextmenu", e => e.preventDefault());
+    document.addEventListener("copy", e => e.preventDefault());
+    document.addEventListener("paste", e => e.preventDefault());
+
+    document.getElementById("submit-btn").addEventListener("click", () => {
+      submitExam("Normal Submission");
+    });
+
+    async function submitExam(reason) {
+      if (isSubmitting) return;
+      isSubmitting = true;
+      examActive = false;
+      clearInterval(timerInterval);
+
+      const isCheating = reason !== "Normal Submission" && reason !== "Time Expired";
+      playSound(isCheating ? "alert" : "submit");
+
+      const marksPerQ = activeExamData.marksPerQuestion || 1;
+      const maxMarks = activeExamData.questions.length * marksPerQ;
+      let score = 0;
+      let reviewHTML = "";
+
+      activeExamData.questions.forEach((item, idx) => {
+        const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
+        const chosenIdx = selected ? parseInt(selected.value) : -1;
+        const isCorrect = chosenIdx === item.answer;
+
+        if (isCorrect) score += marksPerQ;
+
+        const chosenText = chosenIdx >= 0 ? item.options[chosenIdx] : "Not Answered";
+        const correctText = item.options[item.answer];
+
+        reviewHTML += `
+          <div class="review-card ${isCorrect ? "correct" : ""}">
+            <p style="margin:0 0 6px;"><strong>Q${idx + 1}. ${item.q}</strong></p>
+            <p style="margin:0; font-size:14px;">
+              Your Answer: <span style="color:${isCorrect ? "#4ade80" : "#f87171"}; font-weight:bold;">${chosenText}</span>
+              ${!isCorrect ? ` | Correct Option: <span style="color:#4ade80; font-weight:bold;">${correctText}</span>` : ""}
+            </p>
+            ${(!isCorrect && activeExamData.aiExplanationEnabled && item.explanation)
+              ? `<div class="ai-exp-box"><strong>AI Explanation:</strong> ${item.explanation}</div>`
+              : ""}
+          </div>
+        `;
+      });
+
+      await update(ref(db, "exam_sessions/" + studentId), {
+        status: isCheating ? "Auto-Submitted (Flagged)" : "Submitted",
+        reason,
+        score,
+        maxMarks,
+        submittedAt: new Date().toLocaleTimeString()
+      });
+
+      if (video.srcObject) {
+        video.srcObject.getTracks().forEach(t => t.stop());
+      }
+
+      document.getElementById("quiz-screen").classList.add("hidden");
+      proctorBox.classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+      document.getElementById("result-reason").textContent = "Status: " + reason;
+      document.getElementById("score-display").textContent = `Your Marks: ${score} / ${maxMarks}`;
+      document.getElementById("review-container").innerHTML = reviewHTML;
+    }
+  </script>
+</body>
+</html>
