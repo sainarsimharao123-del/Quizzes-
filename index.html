@@ -3,76 +3,413 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Student AI Proctored Exam Portal</title>
+  <title>Student AI Proctored Exam Portal - Colorful Rangoli STEM Edition</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; user-select: none; -webkit-user-select: none; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 14px; }
-    .card { background: #1e293b; padding: 24px; border-radius: 14px; width: 100%; max-width: 800px; box-shadow: 0 12px 32px rgba(0,0,0,0.45); border: 1px solid #334155; }
-    h1, h2 { margin-top: 0; color: #38bdf8; }
-    label { font-size: 13px; font-weight: 600; color: #cbd5e1; display: block; margin-bottom: 5px; }
-    input[type="text"] { width: 100%; padding: 12px; margin-bottom: 14px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 15px; }
-    input[type="text"]:focus { outline: none; border-color: #38bdf8; }
-    button { background: #2563eb; color: white; border: none; padding: 14px 22px; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; width: 100%; transition: transform 0.1s, opacity 0.15s; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; user-select: none; -webkit-user-select: none; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      color: #f8fafc;
+      background: radial-gradient(circle at top left, #3b0764 0%, #1e1b4b 35%, #0f172a 75%, #042f2e 100%);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Colorful Floating Rangoli & STEM Background Layer */
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .rangoli-corner {
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      opacity: 0.22;
+      animation: spinSlow 45s linear infinite;
+    }
+    .rangoli-tl { top: -110px; left: -110px; }
+    .rangoli-br { bottom: -110px; right: -110px; animation-direction: reverse; }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .stem-float {
+      position: absolute;
+      opacity: 0.28;
+      animation: floatBob 7s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.25));
+    }
+    @keyframes floatBob {
+      from { transform: translateY(0px) rotate(-4deg); }
+      to { transform: translateY(-16px) rotate(6deg); }
+    }
+
+    /* Main Card with Vibrant Rangoli Gradient Border */
+    .card {
+      position: relative;
+      z-index: 2;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(14px);
+      padding: 26px;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 820px;
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.6), 0 0 25px rgba(236, 72, 153, 0.22);
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #f43f5e, #f59e0b, #10b981, #38bdf8, #a855f7, #ec4899);
+      z-index: -1;
+    }
+
+    .rangoli-divider {
+      height: 6px;
+      width: 100%;
+      border-radius: 999px;
+      margin: 12px 0 18px;
+      background: repeating-linear-gradient(
+        90deg,
+        #f43f5e 0px, #f43f5e 14px,
+        #f59e0b 14px, #f59e0b 28px,
+        #10b981 28px, #10b981 42px,
+        #38bdf8 42px, #38bdf8 56px,
+        #c084fc 56px, #c084fc 70px
+      );
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      background: linear-gradient(90deg, #fb7185, #fbbf24, #34d399, #38bdf8, #e879f9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+    h2 { margin-top: 0; color: #38bdf8; }
+
+    label { font-size: 13px; font-weight: 700; color: #e2e8f0; display: block; margin-bottom: 6px; }
+    input[type="text"] {
+      width: 100%;
+      padding: 13px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      border: 1.5px solid #475569;
+      background: rgba(30, 41, 59, 0.9);
+      color: #fff;
+      font-size: 15px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #f472b6;
+      box-shadow: 0 0 12px rgba(244, 114, 182, 0.35);
+    }
+
+    button {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6, #3b82f6);
+      color: white;
+      border: none;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+      transition: transform 0.12s, opacity 0.15s;
+    }
     button:active { transform: scale(0.98); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     .hidden { display: none !important; }
 
-    /* Subject Selection Cards */
-    .subject-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
-    .sub-card { background: #0f172a; border: 2px solid #334155; padding: 14px 10px; border-radius: 10px; text-align: center; cursor: pointer; transition: 0.15s; position: relative; }
-    .sub-card.selected { border-color: #38bdf8; background: #1e3a8a; }
-    .sub-title { font-weight: 700; font-size: 15px; display: block; margin-bottom: 4px; }
-    .sub-status { font-size: 11px; padding: 2px 8px; border-radius: 12px; font-weight: 700; display: inline-block; }
-    .status-live { background: #065f46; color: #6ee7b7; }
+    /* Colorful Subject Cards */
+    .subject-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
+    .sub-card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 2px solid #334155;
+      padding: 14px 10px;
+      border-radius: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .sub-card:hover { transform: translateY(-2px); }
+    .sub-card[data-sub="Maths-A"].selected { border-color: #f43f5e; background: linear-gradient(135deg, rgba(244,63,94,0.28), rgba(30,41,59,0.95)); box-shadow: 0 0 15px rgba(244,63,94,0.35); }
+    .sub-card[data-sub="Maths-B"].selected { border-color: #f59e0b; background: linear-gradient(135deg, rgba(245,158,11,0.28), rgba(30,41,59,0.95)); box-shadow: 0 0 15px rgba(245,158,11,0.35); }
+    .sub-card[data-sub="Physics"].selected { border-color: #38bdf8; background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(30,41,59,0.95)); box-shadow: 0 0 15px rgba(56,189,248,0.35); }
+    .sub-card[data-sub="Chemistry"].selected { border-color: #10b981; background: linear-gradient(135deg, rgba(16,185,129,0.28), rgba(30,41,59,0.95)); box-shadow: 0 0 15px rgba(16,185,129,0.35); }
+
+    .sub-icon { font-size: 22px; display: block; margin-bottom: 4px; }
+    .sub-title { font-weight: 800; font-size: 15px; display: block; margin-bottom: 5px; }
+    .sub-status { font-size: 11px; padding: 3px 10px; border-radius: 12px; font-weight: 700; display: inline-block; }
+    .status-live { background: linear-gradient(90deg, #059669, #10b981); color: #fff; }
     .status-off { background: #334155; color: #94a3b8; }
 
-    /* Warning Box */
-    .rules-box { font-size: 12.5px; color: #fde68a; background: #451a03; border: 1px solid #b45309; padding: 12px; border-radius: 8px; margin-bottom: 16px; line-height: 1.5; }
+    /* Rules Box */
+    .rules-box {
+      font-size: 12.5px;
+      color: #fef3c7;
+      background: linear-gradient(135deg, rgba(120, 53, 15, 0.7), rgba(88, 28, 135, 0.55));
+      border: 1px solid #f59e0b;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      line-height: 1.55;
+    }
+
+    /* Face Warning Banner (7-Second Grace Alert) */
+    #face-warning-banner {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #dc2626, #ea580c);
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+      z-index: 1000;
+      box-shadow: 0 6px 25px rgba(220, 38, 38, 0.75);
+      border: 2px solid #fef08a;
+      text-align: center;
+      animation: bounceAlert 0.45s infinite alternate;
+    }
+    @keyframes bounceAlert {
+      from { transform: translateX(-50%) scale(1); }
+      to { transform: translateX(-50%) scale(1.05); }
+    }
 
     /* Floating Camera Proctor */
-    #proctor-box { position: fixed; bottom: 14px; right: 14px; width: 160px; background: #000; border: 2px solid #22c55e; border-radius: 10px; overflow: hidden; z-index: 999; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.6); }
-    #proctor-box.danger { border-color: #ef4444; animation: pulse 0.8s infinite alternate; }
-    @keyframes pulse { from { box-shadow: 0 0 6px #ef4444; } to { box-shadow: 0 0 18px #ef4444; } }
-    #webcam { width: 100%; height: 112px; object-fit: cover; transform: scaleX(-1); display: block; }
-    #ai-status { font-size: 10.5px; padding: 4px; background: #0f172a; color: #22c55e; font-weight: 700; }
+    #proctor-box {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      width: 156px;
+      background: #000;
+      border: 3px solid #10b981;
+      border-radius: 14px;
+      overflow: hidden;
+      z-index: 999;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    }
+    #proctor-box.danger {
+      border-color: #ef4444;
+      animation: pulseRed 0.5s infinite alternate;
+    }
+    @keyframes pulseRed {
+      from { box-shadow: 0 0 8px #ef4444; }
+      to { box-shadow: 0 0 22px #ef4444; }
+    }
+    #webcam { width: 100%; height: 108px; object-fit: cover; transform: scaleX(-1); display: block; }
+    #ai-status { font-size: 10.5px; padding: 5px; background: #0f172a; color: #34d399; font-weight: 800; }
 
-    /* Quiz Top Header & Progress */
-    .header-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
-    .timer { background: #dc2626; padding: 6px 14px; border-radius: 6px; font-weight: 800; font-size: 15px; letter-spacing: 0.5px; }
-    .progress-wrap { background: #0f172a; height: 8px; border-radius: 6px; overflow: hidden; margin-bottom: 14px; }
-    .progress-fill { background: #38bdf8; height: 100%; width: 0%; transition: width 0.25s; }
+    /* Quiz Top Header & Controls */
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .music-btn {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      width: auto;
+      box-shadow: none;
+    }
+    .timer {
+      background: linear-gradient(135deg, #e11d48, #f97316);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+    }
+
+    .progress-wrap { background: #1e293b; height: 9px; border-radius: 8px; overflow: hidden; margin-bottom: 14px; }
+    .progress-fill {
+      background: linear-gradient(90deg, #f43f5e, #f59e0b, #10b981, #38bdf8);
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s;
+    }
 
     /* Question Palette */
     .palette { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-    .pal-btn { width: 32px; height: 32px; border-radius: 6px; background: #0f172a; border: 1px solid #334155; color: #cbd5e1; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .pal-btn.answered { background: #15803d; border-color: #22c55e; color: #fff; }
+    .pal-btn {
+      width: 33px;
+      height: 33px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .pal-btn.answered {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #34d399;
+      color: #fff;
+    }
 
     /* Question Cards */
-    .question-block { margin-bottom: 18px; background: #0f172a; padding: 16px; border-radius: 10px; border: 1px solid #334155; }
-    .option-label { display: flex; align-items: center; gap: 10px; padding: 11px 12px; margin: 7px 0; background: #1e293b; border-radius: 8px; cursor: pointer; border: 1px solid #334155; transition: background 0.15s, border-color 0.15s; }
-    .option-label:hover { background: #334155; }
-    .option-label input { width: auto; margin: 0; transform: scale(1.2); accent-color: #38bdf8; }
+    .question-block {
+      margin-bottom: 18px;
+      background: rgba(30, 41, 59, 0.78);
+      padding: 16px;
+      border-radius: 14px;
+      border-left: 4px solid #f472b6;
+      border-top: 1px solid #334155;
+      border-right: 1px solid #334155;
+      border-bottom: 1px solid #334155;
+    }
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      margin: 8px 0;
+      background: rgba(15, 23, 42, 0.85);
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1.5px solid #334155;
+      transition: 0.15s;
+    }
+    .option-label:hover { border-color: #38bdf8; background: rgba(30, 58, 138, 0.45); }
+    .option-label input { width: auto; margin: 0; transform: scale(1.2); accent-color: #ec4899; }
 
-    /* Result & AI Review */
+    /* Result & Explanations */
     .score-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
-    .sum-box { background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; }
-    .sum-box span { font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 700; }
-    .sum-box strong { display: block; font-size: 20px; margin-top: 4px; }
-    .review-card { text-align: left; background: #0f172a; padding: 14px; border-radius: 8px; margin-bottom: 12px; border-left: 4px solid #ef4444; }
-    .review-card.correct { border-left-color: #22c55e; }
+    .sum-box { background: rgba(30, 41, 59, 0.85); padding: 12px; border-radius: 12px; border: 1px solid #475569; }
+    .sum-box span { font-size: 11px; color: #cbd5e1; text-transform: uppercase; font-weight: 700; }
+    .sum-box strong { display: block; font-size: 22px; margin-top: 4px; }
+
+    .review-card {
+      text-align: left;
+      background: rgba(30, 41, 59, 0.85);
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border-left: 5px solid #f43f5e;
+    }
+    .review-card.correct { border-left-color: #10b981; }
     .review-card.skipped { border-left-color: #f59e0b; }
-    .ai-exp-box { background: #1e1b4b; border: 1px solid #6366f1; padding: 10px 12px; border-radius: 6px; margin-top: 8px; font-size: 13px; color: #e0e7ff; line-height: 1.45; }
+    .ai-exp-box {
+      background: linear-gradient(135deg, rgba(49, 46, 129, 0.9), rgba(88, 28, 135, 0.75));
+      border: 1px solid #818cf8;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-top: 8px;
+      font-size: 13px;
+      color: #e0e7ff;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
 
+  <!-- COLORFUL RANGOLI MANDALAS & FLOATING MATH / CHEMISTRY / PHYSICS ART -->
+  <div class="bg-decor">
+    <!-- Top-Left Rangoli Mandala -->
+    <svg class="rangoli-corner rangoli-tl" viewBox="0 0 200 200">
+      <g transform="translate(100,100)">
+        <circle r="92" fill="none" stroke="#f43f5e" stroke-width="3" stroke-dasharray="8 6"/>
+        <circle r="74" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="12 6"/>
+        <circle r="54" fill="none" stroke="#10b981" stroke-width="3"/>
+        <polygon points="0,-88 22,-22 88,0 22,22 0,88 -22,22 -88,0 -22,-22" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+        <polygon points="0,-88 22,-22 88,0 22,22 0,88 -22,22 -88,0 -22,-22" fill="none" stroke="#e879f9" stroke-width="2.5" transform="rotate(45)"/>
+        <circle r="18" fill="#fbbf24"/>
+      </g>
+    </svg>
+
+    <!-- Bottom-Right Rangoli Mandala -->
+    <svg class="rangoli-corner rangoli-br" viewBox="0 0 200 200">
+      <g transform="translate(100,100)">
+        <circle r="92" fill="none" stroke="#a855f7" stroke-width="3" stroke-dasharray="10 5"/>
+        <circle r="72" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="6 6"/>
+        <polygon points="0,-85 25,-25 85,0 25,25 0,85 -25,25 -85,0 -25,-25" fill="none" stroke="#fb7185" stroke-width="2.5"/>
+        <polygon points="0,-85 25,-25 85,0 25,25 0,85 -25,25 -85,0 -25,-25" fill="none" stroke="#34d399" stroke-width="2.5" transform="rotate(45)"/>
+        <circle r="16" fill="#ec4899"/>
+      </g>
+    </svg>
+
+    <!-- Chemistry Benzene Ring & Flask (Top Right) -->
+    <svg class="stem-float" style="top: 6%; right: 6%; width: 95px; animation-delay: 0.5s;" viewBox="0 0 100 100">
+      <polygon points="50,10 85,30 85,70 50,90 15,70 15,30" fill="none" stroke="#34d399" stroke-width="4"/>
+      <circle cx="50" cy="50" r="20" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="6 4"/>
+      <text x="36" y="55" fill="#6ee7b7" font-size="14" font-weight="bold">C₆H₆</text>
+    </svg>
+
+    <!-- Physics Atom Orbit (Bottom Left) -->
+    <svg class="stem-float" style="bottom: 8%; left: 5%; width: 105px; animation-delay: 1.2s;" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="50" rx="42" ry="16" fill="none" stroke="#38bdf8" stroke-width="3" transform="rotate(30 50 50)"/>
+      <ellipse cx="50" cy="50" rx="42" ry="16" fill="none" stroke="#f472b6" stroke-width="3" transform="rotate(-30 50 50)"/>
+      <ellipse cx="50" cy="50" rx="42" ry="16" fill="none" stroke="#fbbf24" stroke-width="3" transform="rotate(90 50 50)"/>
+      <circle cx="50" cy="50" r="8" fill="#fb7185"/>
+    </svg>
+
+    <!-- Math Trigonometry Wave & Pi (Middle Left) -->
+    <svg class="stem-float" style="top: 42%; left: 3%; width: 90px; animation-delay: 2s;" viewBox="0 0 100 100">
+      <path d="M10,50 Q30,10 50,50 T90,50" fill="none" stroke="#f59e0b" stroke-width="4"/>
+      <text x="20" y="85" fill="#fde047" font-size="18" font-weight="bold">sin θ • π</text>
+    </svg>
+
+    <!-- Chemistry Conical Flask (Middle Right) -->
+    <svg class="stem-float" style="top: 48%; right: 3%; width: 85px; animation-delay: 1.7s;" viewBox="0 0 100 100">
+      <path d="M38,15 L62,15 L62,35 L85,82 Q88,88 80,88 L20,88 Q12,88 15,82 L38,35 Z" fill="rgba(236,72,153,0.22)" stroke="#f472b6" stroke-width="3.5"/>
+      <circle cx="45" cy="68" r="4" fill="#38bdf8"/>
+      <circle cx="58" cy="75" r="5" fill="#fbbf24"/>
+      <circle cx="50" cy="55" r="3" fill="#34d399"/>
+    </svg>
+  </div>
+
+  <!-- RED 7-SECOND CAMERA GRACE ALERT BANNER -->
+  <div id="face-warning-banner" class="hidden">
+    ⚠️ FACE NOT VISIBLE! Look at camera within <span id="grace-countdown">7</span>s!
+  </div>
+
   <!-- STEP 1: STUDENT REGISTRATION & SUBJECT SELECTOR -->
   <div id="setup-screen" class="card">
-    <h1>AI Proctored Exam Portal</h1>
+    <div style="text-align:center;">
+      <h1>✨ AI Proctored Exam Portal ✨</h1>
+      <p style="color:#cbd5e1; font-size:13.5px; margin:4px 0 0;">Vibrant STEM & Rangoli Edition • Clean Plain-Word Questions</p>
+    </div>
+    <div class="rangoli-divider"></div>
+
     <div class="rules-box">
-      <strong>Strict AI Proctoring Rules:</strong>
-      <br>• Front camera & Fullscreen mode are mandatory throughout the exam.
-      <br>• Switching tabs, opening AI apps, splitting screen, exiting fullscreen, or leaving the camera frame will <strong>immediately auto-submit</strong> your test.
+      <strong>🌈 Smart Proctoring & Audio Features:</strong>
+      <br>• Front camera & Fullscreen mode are required during the exam.
+      <br>• If your face moves out of frame, you get a <strong>7-second high-beep warning</strong> to adjust your phone before auto-submission.
+      <br>• Switching tabs, opening other apps, or exiting fullscreen immediately auto-submits your test.
     </div>
 
     <label>Student Full Name</label>
@@ -81,56 +418,64 @@
     <label>Class / Section</label>
     <input type="text" id="student-class" placeholder="e.g., Inter 1st Year MPC-A" autocomplete="off" />
 
-    <label>Select Exam Subject</label>
+    <label>Choose Your Subject</label>
     <div class="subject-grid" id="subject-grid">
       <div class="sub-card selected" data-sub="Maths-A">
-        <span class="sub-title">Maths-A</span>
+        <span class="sub-icon">📐</span>
+        <span class="sub-title" style="color:#fda4af;">Maths-A</span>
         <span class="sub-status status-off" id="badge-Maths-A">Checking...</span>
       </div>
       <div class="sub-card" data-sub="Maths-B">
-        <span class="sub-title">Maths-B</span>
+        <span class="sub-icon">📈</span>
+        <span class="sub-title" style="color:#fcd34d;">Maths-B</span>
         <span class="sub-status status-off" id="badge-Maths-B">Checking...</span>
       </div>
       <div class="sub-card" data-sub="Physics">
-        <span class="sub-title">Physics</span>
+        <span class="sub-icon">⚛️</span>
+        <span class="sub-title" style="color:#7dd3fc;">Physics</span>
         <span class="sub-status status-off" id="badge-Physics">Checking...</span>
       </div>
       <div class="sub-card" data-sub="Chemistry">
-        <span class="sub-title">Chemistry</span>
+        <span class="sub-icon">🧪</span>
+        <span class="sub-title" style="color:#6ee7b7;">Chemistry</span>
         <span class="sub-status status-off" id="badge-Chemistry">Checking...</span>
       </div>
     </div>
 
-    <button id="start-btn">Enable Camera & Start Exam</button>
-    <p id="setup-msg" style="color:#f87171; margin-top:10px; font-size:13.5px; font-weight:600; text-align:center;"></p>
+    <button id="start-btn">🚀 Enable Camera, Focus Music & Start Exam</button>
+    <p id="setup-msg" style="color:#fda4af; margin-top:10px; font-size:13.5px; font-weight:700; text-align:center;"></p>
   </div>
 
   <!-- STEP 2: ACTIVE EXAM INTERFACE -->
   <div id="quiz-screen" class="card hidden">
     <div class="header-bar">
       <div>
-        <strong id="display-name"></strong> • <span id="display-class" style="color:#94a3b8;"></span>
-        <div style="font-size:13px; color:#38bdf8; font-weight:700;" id="display-subject"></div>
+        <strong id="display-name" style="font-size:16px;"></strong> • <span id="display-class" style="color:#cbd5e1;"></span>
+        <div style="font-size:13px; color:#fbbf24; font-weight:700;" id="display-subject"></div>
       </div>
-      <div class="timer" id="timer-display">00:00</div>
+      <div class="header-actions">
+        <button id="music-toggle-btn" class="music-btn" type="button">🎵 Music: ON</button>
+        <div class="timer" id="timer-display">00:00</div>
+      </div>
     </div>
 
     <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
     <div class="palette" id="question-palette"></div>
 
     <div id="questions-container"></div>
-    <button id="submit-btn" style="background:#16a34a; margin-top:8px;">Submit Exam Now</button>
+    <button id="submit-btn" style="background: linear-gradient(135deg, #10b981, #059669); margin-top:8px;">✅ Submit Exam Now</button>
   </div>
 
-  <!-- STEP 3: INSTANT MARKS & AI EXPLANATION REVIEW -->
+  <!-- STEP 3: INSTANT MARKS & EXPLANATION REVIEW -->
   <div id="result-screen" class="card hidden" style="text-align:center;">
-    <h1 id="result-title">Exam Submitted</h1>
-    <p id="result-reason" style="color:#fbbf24; font-weight:700; margin-bottom:6px;"></p>
-    <h2 id="score-display" style="font-size:34px; margin:10px 0; color:#4ade80;"></h2>
+    <h1 id="result-title">🎉 Exam Submitted</h1>
+    <div class="rangoli-divider"></div>
+    <p id="result-reason" style="color:#fde047; font-weight:700; margin-bottom:6px;"></p>
+    <h2 id="score-display" style="font-size:34px; margin:10px 0; color:#34d399;"></h2>
 
     <div class="score-summary">
-      <div class="sum-box"><span>Correct</span><strong id="sum-correct" style="color:#4ade80;">0</strong></div>
-      <div class="sum-box"><span>Wrong</span><strong id="sum-wrong" style="color:#f87171;">0</strong></div>
+      <div class="sum-box"><span>Correct</span><strong id="sum-correct" style="color:#34d399;">0</strong></div>
+      <div class="sum-box"><span>Wrong</span><strong id="sum-wrong" style="color:#fb7185;">0</strong></div>
       <div class="sum-box"><span>Skipped</span><strong id="sum-skipped" style="color:#fbbf24;">0</strong></div>
     </div>
 
@@ -159,9 +504,117 @@
     let timerInterval = null;
     let timeLeft = 600;
 
+    // Web Audio Engine for High-Pitched Warning Beep + Enjoyable Focus Music
+    let audioCtx = null;
+    let bgMusicInterval = null;
+    let musicEnabled = true;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    // Loud, High-Pitched 1250 Hz Warning Beep for Face Out-of-Frame
+    function playHighWarningBeep() {
+      try {
+        ensureAudioContext();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(1250, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1550, audioCtx.currentTime + 0.18);
+
+        gain.gain.setValueAtTime(0.32, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.26);
+      } catch (e) {}
+    }
+
+    // Enjoyable Soft Ambient Focus Chords (Calm Lo-Fi / Study Pad)
+    function startEnjoyableBgMusic() {
+      stopEnjoyableBgMusic();
+      ensureAudioContext();
+      const chords = [
+        [261.63, 329.63, 392.00, 493.88], // Cmaj7
+        [220.00, 261.63, 329.63, 392.00], // Am7
+        [174.61, 220.00, 261.63, 349.23], // Fmaj7
+        [196.00, 246.94, 293.66, 392.00]  // G6
+      ];
+      let step = 0;
+
+      const playChord = () => {
+        if (!examActive || !musicEnabled) return;
+        try {
+          ensureAudioContext();
+          const notes = chords[step % chords.length];
+          step++;
+          notes.forEach((freq) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+            gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.025, audioCtx.currentTime + 0.6);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 3.4);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 3.5);
+          });
+        } catch (e) {}
+      };
+
+      playChord();
+      bgMusicInterval = setInterval(playChord, 3600);
+    }
+
+    function stopEnjoyableBgMusic() {
+      if (bgMusicInterval) {
+        clearInterval(bgMusicInterval);
+        bgMusicInterval = null;
+      }
+    }
+
+    document.getElementById("music-toggle-btn").addEventListener("click", () => {
+      musicEnabled = !musicEnabled;
+      const btn = document.getElementById("music-toggle-btn");
+      if (musicEnabled) {
+        btn.textContent = "🎵 Music: ON";
+        startEnjoyableBgMusic();
+      } else {
+        btn.textContent = "🔇 Music: OFF";
+        stopEnjoyableBgMusic();
+      }
+    });
+
+    // Clean Plain-Word & Unicode Sanitizer (Safety net on display)
+    function sanitizePlainText(str) {
+      if (!str || typeof str !== "string") return "";
+      let s = str.replace(/\$\$/g, "").replace(/\$/g, "");
+      s = s.replace(/\\text\{([^}]*)\}/g, "$1");
+      s = s.replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, "($1/$2)");
+      s = s.replace(/\\sqrt\{([^}]*)\}/g, "√($1)").replace(/\\sqrt/g, "√");
+      s = s.replace(/\\theta/g, "θ").replace(/\\pi/g, "π").replace(/\\rightarrow|\\to/g, "→");
+      s = s.replace(/\\[a-zA-Z]+/g, " ").replace(/[{}]/g, "");
+      return s.replace(/\s+/g, " ").trim();
+    }
+
     const video = document.getElementById("webcam");
     const aiStatus = document.getElementById("ai-status");
     const proctorBox = document.getElementById("proctor-box");
+    const warningBanner = document.getElementById("face-warning-banner");
+    const graceCountdown = document.getElementById("grace-countdown");
 
     // Live Check for Published Subjects
     const subjects = ["Maths-A", "Maths-B", "Physics", "Chemistry"];
@@ -203,6 +656,7 @@
     }
 
     document.getElementById("start-btn").addEventListener("click", async () => {
+      ensureAudioContext();
       playSound("click");
       const name = document.getElementById("student-name").value.trim();
       const sClass = document.getElementById("student-class").value.trim();
@@ -215,7 +669,6 @@
         return;
       }
 
-      // Prevent duplicate attempts for the same subject on this browser
       const attemptKey = `attempted_${selectedSubject}_${name.toLowerCase()}`;
       if (localStorage.getItem(attemptKey) === "true") {
         playSound("alert");
@@ -227,7 +680,6 @@
       msg.textContent = `Loading ${selectedSubject} exam & initializing AI camera...`;
 
       try {
-        // 1. Fetch Exam Data
         const examSnap = await get(ref(db, "exams/" + selectedSubject));
         if (!examSnap.exists() || !examSnap.val().questions?.length) {
           playSound("alert");
@@ -238,22 +690,18 @@
         activeExamData = examSnap.val();
         timeLeft = activeExamData.durationSeconds || 600;
 
-        // 2. Request Webcam Permission
         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
         video.srcObject = stream;
         await video.play();
 
-        // 3. Load MediaPipe Face Detector
         await initAI();
 
-        // 4. Request Fullscreen Mode
         if (document.documentElement.requestFullscreen) {
           await document.documentElement.requestFullscreen().catch(() => {});
         }
 
         const maxMarks = activeExamData.questions.length * (activeExamData.marksPerQuestion || 1);
 
-        // 5. Register Student Session in Firebase
         studentId = Date.now() + "_" + name.replace(/[^a-zA-Z0-9]/g, "_");
         await set(ref(db, "exam_sessions/" + studentId), {
           name,
@@ -266,7 +714,6 @@
           startedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         });
 
-        // 6. Setup Quiz UI
         document.getElementById("display-name").textContent = name;
         document.getElementById("display-class").textContent = sClass;
         const negText = activeExamData.negativeMarks ? ` | -${activeExamData.negativeMarks} Wrong` : "";
@@ -280,6 +727,7 @@
 
         playSound("submit");
         examActive = true;
+        startEnjoyableBgMusic();
         startTimer();
         runAIProctorLoop();
 
@@ -302,11 +750,11 @@
 
       container.innerHTML = activeExamData.questions.map((item, idx) => `
         <div class="question-block" id="qblock-${idx}">
-          <p style="margin-top:0;"><strong>Q${idx + 1}.</strong> ${item.q}</p>
+          <p style="margin-top:0; font-size:15.5px; line-height:1.5;"><strong>Q${idx + 1}.</strong> ${sanitizePlainText(item.q)}</p>
           ${item.options.map((opt, optIdx) => `
             <label class="option-label">
               <input type="radio" name="q_${idx}" value="${optIdx}" data-qidx="${idx}" />
-              <span>${opt}</span>
+              <span>${sanitizePlainText(opt)}</span>
             </label>
           `).join("")}
         </div>
@@ -334,6 +782,7 @@
       }, 1000);
     }
 
+    // 7-Second Grace Timer + High-Pitched Warning Beep Loop
     function runAIProctorLoop() {
       setInterval(() => {
         if (!examActive || !faceDetector || video.readyState < 2) return;
@@ -351,20 +800,36 @@
           noFaceSeconds = 0;
           multiFaceSeconds = 0;
           proctorBox.classList.remove("danger");
-          aiStatus.style.color = "#22c55e";
+          warningBanner.classList.add("hidden");
+          aiStatus.style.color = "#34d399";
           aiStatus.textContent = "AI: Verified (1 Face)";
         } else if (faceCount === 0) {
           noFaceSeconds++;
+          const remaining = Math.max(0, 7 - noFaceSeconds);
           proctorBox.classList.add("danger");
-          aiStatus.style.color = "#ef4444";
-          aiStatus.textContent = `AI: No Face! (${noFaceSeconds}/4s)`;
-          if (noFaceSeconds >= 4) submitExam("AI Alert: Left Camera Frame");
+          warningBanner.classList.remove("hidden");
+          graceCountdown.textContent = remaining;
+          aiStatus.style.color = "#f87171";
+          aiStatus.textContent = `No Face! (${noFaceSeconds}/7s)`;
+
+          // High-pitched warning beep every second while face is missing
+          playHighWarningBeep();
+
+          if (noFaceSeconds >= 7) {
+            submitExam("AI Alert: Left Camera Frame (7s Timeout)");
+          }
         } else if (faceCount > 1) {
           multiFaceSeconds++;
           proctorBox.classList.add("danger");
-          aiStatus.style.color = "#ef4444";
+          warningBanner.classList.remove("hidden");
+          warningBanner.innerHTML = `⚠️ MULTIPLE FACES DETECTED (${faceCount})!`;
+          aiStatus.style.color = "#f87171";
           aiStatus.textContent = `AI: ${faceCount} Faces!`;
-          if (multiFaceSeconds >= 2) submitExam("AI Alert: Multiple People Detected");
+          playHighWarningBeep();
+
+          if (multiFaceSeconds >= 3) {
+            submitExam("AI Alert: Multiple People Detected");
+          }
         }
       }, 1000);
     }
@@ -399,9 +864,15 @@
       isSubmitting = true;
       examActive = false;
       clearInterval(timerInterval);
+      stopEnjoyableBgMusic();
+      warningBanner.classList.add("hidden");
 
       const isCheating = reason !== "Normal Submission" && reason !== "Time Expired";
-      playSound(isCheating ? "alert" : "submit");
+      if (isCheating) {
+        playHighWarningBeep();
+      } else {
+        playSound("submit");
+      }
 
       const name = document.getElementById("student-name").value.trim();
       localStorage.setItem(`attempted_${selectedSubject}_${name.toLowerCase()}`, "true");
@@ -432,19 +903,19 @@
           wrongCount++;
         }
 
-        const chosenText = isSkipped ? "Not Answered" : item.options[chosenIdx];
-        const correctText = item.options[item.answer];
+        const chosenText = isSkipped ? "Not Answered" : sanitizePlainText(item.options[chosenIdx]);
+        const correctText = sanitizePlainText(item.options[item.answer]);
         const cardClass = isCorrect ? "correct" : (isSkipped ? "skipped" : "");
 
         reviewHTML += `
           <div class="review-card ${cardClass}">
-            <p style="margin:0 0 6px;"><strong>Q${idx + 1}. ${item.q}</strong></p>
+            <p style="margin:0 0 6px;"><strong>Q${idx + 1}. ${sanitizePlainText(item.q)}</strong></p>
             <p style="margin:0; font-size:13.5px;">
-              Your Answer: <span style="color:${isCorrect ? "#4ade80" : (isSkipped ? "#fbbf24" : "#f87171")}; font-weight:700;">${chosenText}</span>
-              ${!isCorrect ? `<br>Correct Answer: <span style="color:#4ade80; font-weight:700;">${correctText}</span>` : ""}
+              Your Answer: <span style="color:${isCorrect ? "#34d399" : (isSkipped ? "#fbbf24" : "#fb7185")}; font-weight:700;">${chosenText}</span>
+              ${!isCorrect ? `<br>Correct Answer: <span style="color:#34d399; font-weight:700;">${correctText}</span>` : ""}
             </p>
             ${(!isCorrect && activeExamData.aiExplanationEnabled && item.explanation)
-              ? `<div class="ai-exp-box"><strong>AI Explanation:</strong> ${item.explanation}</div>`
+              ? `<div class="ai-exp-box"><strong>💡 Explanation:</strong> ${sanitizePlainText(item.explanation)}</div>`
               : ""}
           </div>
         `;
@@ -472,8 +943,7 @@
       proctorBox.classList.add("hidden");
       document.getElementById("result-screen").classList.remove("hidden");
 
-      document.getElementById("result-title").textContent = isCheating ? "Auto-Submitted (Violation)" : "Exam Completed";
-      document.getElementById("result-title").style.color = isCheating ? "#f87171" : "#38bdf8";
+      document.getElementById("result-title").textContent = isCheating ? "⚠️ Auto-Submitted (Violation)" : "🎉 Exam Completed";
       document.getElementById("result-reason").textContent = "Status: " + reason;
       document.getElementById("score-display").textContent = `Marks: ${score} / ${maxMarks}`;
       document.getElementById("sum-correct").textContent = correctCount;
